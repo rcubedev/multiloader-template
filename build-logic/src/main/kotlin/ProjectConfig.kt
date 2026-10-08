@@ -49,7 +49,7 @@ class ProjectConfig(private val project: Project) {
 
     fun rawOrNull(key: String, targetModule: String = module): SCElement? {
         val container = stonecutter.properties
-        val moduleChain = listOf(targetModule) + getInheritChain(targetModule)
+        val moduleChain = getInheritChain(targetModule)
 
         for (module in moduleChain) {
             container.rawOrNull("$module.$version.$key")?.let { return it }
