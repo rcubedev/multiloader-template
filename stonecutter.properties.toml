@@ -1,28 +1,27 @@
-shared_modules = ["common"]
-platforms = ["fabric", "neoforge"]
+modules = ["common", "fabric", "neoforge"]
 versions = ["1.21.1", "26.1.2", "26.2", "26.3"]
 
 # Global version metadata
 ["1.21.1"]
-enabled_platforms = ["fabric", "neoforge"]
+enabled_modules = ["common", "fabric", "neoforge"]
 java_version = 21
 min_minecraft_version = "1.21"
 
 ["26.1.2"]
-enabled_platforms = ["fabric", "neoforge"]
+enabled_modules = ["common", "fabric", "neoforge"]
 java_version = 25
 min_minecraft_version = "26.1"
 
 ["26.2"]
-enabled_platforms = ["fabric", "neoforge"]
+enabled_modules = ["common", "fabric", "neoforge"]
 java_version = 25
 
 ["26.3"]
-enabled_platforms = ["fabric", "neoforge"]
+enabled_modules = ["common", "fabric", "neoforge"]
 java_version = 25
 
 
-# Modules/platforms
+# Modules
 [common]
 sourcesets = ["main", "client"]
 [common."1.21.1".deps]
