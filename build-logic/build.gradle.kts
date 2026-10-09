@@ -10,7 +10,7 @@ repositories {
 }
 
 dependencies {
-    implementation("dev.kikugie:stonecutter:0.9.8")
+    implementation(libs.kikugie.stonecutter)
 }
 
 gradlePlugin {
