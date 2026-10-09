@@ -91,7 +91,7 @@ class ProjectConfig(private val project: Project) {
             val parents: List<String> = when (val rawElement = container.rawOrNull("$current.inherit")) {
                 null, is SCNull -> emptyList()
                 is SCPrimitive -> throw IllegalArgumentException("Property '$current.inherit' must be a list, but found a primitive: $rawElement")
-                else -> rawElement.asListOrNull()?.map { it.toString().trim() } ?: throw IllegalArgumentException("Property '$current.inherit' must be a list, found ${rawElement::class.simpleName}: $rawElement")
+                else -> rawElement.asListOrNull()?.map { it.toString() } ?: throw IllegalArgumentException("Property '$current.inherit' must be a list, found ${rawElement::class.simpleName}: $rawElement")
             }
 
             val nextAncestors = frame.ancestors + current
