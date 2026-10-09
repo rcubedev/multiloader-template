@@ -12,3 +12,12 @@ repositories {
 dependencies {
     implementation("dev.kikugie:stonecutter:0.9.8")
 }
+
+gradlePlugin {
+    plugins {
+        register("stonecutterSettings") {
+            id = "stonecutter-settings"
+            implementationClass = "StonecutterSettingsPlugin"
+        }
+    }
+}
