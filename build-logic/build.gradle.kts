@@ -19,5 +19,15 @@ gradlePlugin {
             id = "stonecutter-settings"
             implementationClass = "StonecutterSettingsPlugin"
         }
+
+        register("modModule") {
+            id = "mod-module"
+            implementationClass = "ModModulePlugin"
+        }
+
+        register("modPlatform") {
+            id = "mod-platform"
+            implementationClass = "ModPlatformPlugin"
+        }
     }
 }
