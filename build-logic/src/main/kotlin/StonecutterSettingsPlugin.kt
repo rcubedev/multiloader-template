@@ -32,7 +32,7 @@ class StonecutterSettingsPlugin : Plugin<Settings> {
                             }
 
                             require(allParentsActive) {
-                                "Module '$module' is enabled for version '$ver', but one or more of its inherited" +
+                                "Module '$module' is enabled for version '$ver', but one or more of its inherited " +
                                         "parents are not active for this version."
                             }
                         }

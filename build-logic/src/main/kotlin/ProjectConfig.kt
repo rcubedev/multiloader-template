@@ -4,6 +4,7 @@ import dev.kikugie.stonecutter.data.deserialization.SCNull
 import dev.kikugie.stonecutter.data.deserialization.SCPrimitive
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.getByType
+import java.util.SequencedSet
 
 /* fabric extends [common_top, other_common]
    common_top extends [common_bottom]
@@ -24,7 +25,7 @@ class ProjectConfig(private val project: Project) {
     private val stonecutter = project.extensions.getByType<StonecutterBuildExtension>()
 
     val version: String get() = stonecutter.current.version
-    val module: String get() = stonecutter.node.name
+    val module: String get() = stonecutter.branch.id
 
     // only works for SCNull/SCPrimitive; other types should be obtained via #getList or #raw
     fun getOrNull(key: String, targetModule: String = module): String? = when (val it = rawOrNull(key, targetModule)) {
@@ -52,13 +53,13 @@ class ProjectConfig(private val project: Project) {
         val moduleChain = getInheritChain(targetModule)
 
         for (module in moduleChain) {
-            container.rawOrNull("$module.$version.$key")?.let { return it }
+            container.rawOrNull(module, version, key)?.let { return it }
         }
 
-        container.rawOrNull("$version.$key")?.asList()?.let { return it }
+        container.rawOrNull(version, key)?.let { return it }
 
         for (module in moduleChain) {
-            container.rawOrNull("$module.$key")?.let { return it }
+            container.rawOrNull(module, key)?.let { return it }
         }
 
         return container.rawOrNull(key)
@@ -72,9 +73,9 @@ class ProjectConfig(private val project: Project) {
     private data class TraversalFrame(val node: String, val ancestors: Set<String>)
 
     // includes target module too
-    private fun getInheritChain(targetModule: String = module): List<String> {
+    fun getInheritChain(targetModule: String = module): SequencedSet<String> {
         val container = stonecutter.properties
-        val chain = mutableListOf<String>()
+        val chain = linkedSetOf<String>()
         val visited = mutableSetOf<String>()
         val stack = ArrayDeque<TraversalFrame>()
 
@@ -88,14 +89,15 @@ class ProjectConfig(private val project: Project) {
             if (!visited.add(current)) continue
             chain.add(current)
 
-            val parents: List<String> = when (val rawElement = container.rawOrNull("$current.inherit")) {
-                null, is SCNull -> emptyList()
+            val parents: List<String> = when (val rawElement = container.rawOrNull(current, "inherit")) {
+                null -> emptyList()
+                is SCNull -> throw IllegalArgumentException("Property '$current.inherit' must be a list, but found null")
                 is SCPrimitive -> throw IllegalArgumentException("Property '$current.inherit' must be a list, but found a primitive: $rawElement")
                 else -> rawElement.asListOrNull()?.map { it.toString() } ?: throw IllegalArgumentException("Property '$current.inherit' must be a list, found ${rawElement::class.simpleName}: $rawElement")
             }
 
             val nextAncestors = frame.ancestors + current
-            for (i in parents.size - 1 downTo 0) {
+            for (i in parents.indices.reversed()) {
                 stack.addLast(TraversalFrame(parents[i], nextAncestors))
             }
         }

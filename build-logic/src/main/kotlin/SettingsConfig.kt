@@ -90,7 +90,7 @@ class SettingsConfig(private val stonecutter: StonecutterSettingsExtension) {
             if (!visited.add(current)) continue
             chain.add(current)
 
-            val parents: List<String> = when (val rawElement = container.rawOrNull("$current.inherit")) {
+            val parents: List<String> = when (val rawElement = container.rawOrNull(current, "inherit")) {
                 null -> emptyList()
                 is SCNull -> throw IllegalArgumentException("Property '$current.inherit' must be a list, but found null")
                 is SCPrimitive -> throw IllegalArgumentException("Property '$current.inherit' must be a list, but found a primitive: $rawElement")
@@ -98,7 +98,7 @@ class SettingsConfig(private val stonecutter: StonecutterSettingsExtension) {
             }
 
             val nextAncestors = frame.ancestors + current
-            for (i in parents.size - 1 downTo 0) {
+            for (i in parents.indices.reversed()) {
                 stack.addLast(TraversalFrame(parents[i], nextAncestors))
             }
         }

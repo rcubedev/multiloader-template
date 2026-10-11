@@ -1,5 +1,5 @@
 [versions]
-stonecutter = "0.9.8"
+stonecutter = "0.10-alpha.12"
 loomBackCompat = "0.4.3"
 
 [libraries]
