@@ -29,5 +29,10 @@ gradlePlugin {
             id = "mod-platform"
             implementationClass = "ModPlatformPlugin"
         }
+
+        register("loomCompat") {
+            id = "fabric-loom-compat"
+            implementationClass = "LoomCompatPlugin"
+        }
     }
 }

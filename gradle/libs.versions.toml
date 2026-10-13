@@ -1,11 +1,11 @@
 [versions]
 stonecutter = "0.10-alpha.12"
-loomBackCompat = "0.4.3"
+fabric-loom = "1.18-SNAPSHOT"
 
 [libraries]
 kikugie-stonecutter = { module = "dev.kikugie:stonecutter", version.ref = "stonecutter" }
-kikugie-loomBackCompat = { module = "dev.kikugie:loom-back-compat", version.ref = "loomBackCompat" }
 
 [plugins]
 kikugie-stonecutter = { id = "dev.kikugie.stonecutter", version.ref = "stonecutter" }
-kikugie-loomBackCompat = { id = "dev.kikugie.loom-back-compat", version.ref = "loomBackCompat" }
+fabric-loom = { id = "net.fabricmc.fabric-loom", version.ref = "fabric-loom" }
+fabric-loomRemap = { id = "net.fabricmc.fabric-loom-remap", version.ref = "fabric-loom" }

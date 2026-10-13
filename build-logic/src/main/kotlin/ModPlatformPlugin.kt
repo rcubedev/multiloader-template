@@ -1,7 +1,7 @@
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 
-class ModPlatformPlugin : Plugin<Project> {
+abstract class ModPlatformPlugin : Plugin<Project> {
     override fun apply(project: Project) {
         project.pluginManager.apply(ModModulePlugin::class.java)
     }
