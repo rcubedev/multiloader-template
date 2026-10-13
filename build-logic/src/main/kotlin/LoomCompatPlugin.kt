@@ -188,10 +188,16 @@ abstract class LoomCompatVariantSelectorContainer {
     }
 }
 
-private fun Project.getUnobfPlugin(): String {
-    return extra[UNOBF_PLUGIN_KEY]?.toString() ?: UNOBF_PLUGIN_DEFAULT
+private fun Project.getUnobfPlugin(): String = when {
+    extra.has(UNOBF_PLUGIN_KEY) -> checkNotNull(extra[UNOBF_PLUGIN_KEY]?.toString()) {
+        "Expected property '$UNOBF_PLUGIN_KEY' to be a String, found null"
+    }
+    else -> UNOBF_PLUGIN_DEFAULT
 }
 
-private fun Project.getRemapPlugin(): String {
-    return extra[REMAP_PLUGIN_KEY]?.toString() ?: REMAP_PLUGIN_DEFAULT
+private fun Project.getRemapPlugin(): String = when {
+    extra.has(REMAP_PLUGIN_KEY) -> checkNotNull(extra[REMAP_PLUGIN_KEY]?.toString()) {
+        "Expected property '$REMAP_PLUGIN_KEY' to be a String, found null"
+    }
+    else -> REMAP_PLUGIN_DEFAULT
 }
