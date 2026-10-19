@@ -57,7 +57,6 @@ class ModModulePlugin : Plugin<Project> {
 
         inheritedModules.forEach { module ->
             val parentProjectPath = ":$module:${config.version}"
-            val parentProject = project.project(parentProjectPath)
 
             sourceSets.forEach { ss ->
                 val parentJava = project.configurations.create("${module}Java_$ss") {
@@ -75,23 +74,23 @@ class ModModulePlugin : Plugin<Project> {
                 }
 
                 val taskSuffix = if (ss == "main") "" else ss.replaceFirstChar { it.uppercase() }
-                val parentStonecutterGen = parentProject.tasks.named("stonecutterGenerate")
+                val parentStonecutterGenPath = "$parentProjectPath:stonecutterGenerate"
 
                 project.tasks.named<JavaCompile>("compile${taskSuffix}Java") {
                     dependsOn(parentJava)
-                    dependsOn(parentStonecutterGen)
+                    dependsOn(parentStonecutterGenPath)
                     source(parentJava)
                 }
 
                 project.tasks.named<ProcessResources>("process${taskSuffix}Resources") {
                     dependsOn(parentResources)
-                    dependsOn(parentStonecutterGen)
+                    dependsOn(parentStonecutterGenPath)
                     from(parentResources)
                 }
             }
 
             project.dependencies {
-                add("compileOnly", parentProject)
+                add("compileOnly", project(parentProjectPath))
             }
         }
     }
