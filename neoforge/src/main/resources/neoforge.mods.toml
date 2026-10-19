@@ -1,0 +1,15 @@
+modLoader = "javafml"
+loaderVersion = "*"
+license = "${license}"
+issueTrackerURL = "${issues}"
+
+[[mods]]
+modId = "${id}"
+version = "${version}"
+displayName = "${name}"
+description = "${description}"
+authors = "${authors}"
+credits = "${contributors}"
+logoBlur = false
+
+${dependencies}

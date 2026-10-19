@@ -6,69 +6,27 @@ import org.gradle.api.Project
 import org.gradle.kotlin.dsl.getByType
 import java.util.SequencedSet
 
-/* fabric extends [common_top, other_common]
-   common_top extends [common_bottom]
-
-   check ordered:
-   - fabric.version.key
-   - common_top.version.key
-   - common_bottom.version.key
-   - other_common.version.key
-   - version.key
-   - fabric.key
-   - common_top.version.key
-   - common_bottom.version.key
-   - other_common.key
-   - key
- */
-class ProjectConfig(private val project: Project) {
+class ProjectConfig(val project: Project) {
     private val stonecutter = project.extensions.getByType<StonecutterBuildExtension>()
+    private val properties = stonecutter.properties
 
     val version: String get() = stonecutter.current.version
     val module: String get() = stonecutter.branch.id
 
     // only works for SCNull/SCPrimitive; other types should be obtained via #getList or #raw
-    fun getOrNull(key: String, targetModule: String = module): String? = when (val it = rawOrNull(key, targetModule)) {
-        is SCNull -> null
-        is SCPrimitive -> it.toString()
-        else -> null
+    fun getOrNull(key: String): String? = properties.getOrNull(key)
+
+    operator fun get(key: String): String = properties[key]
+
+    fun getListOrNull(key: String): List<String>? = rawOrNull(key)?.asList()?.map { it.toString() }
+
+    fun getList(key: String): List<String> = requireNotNull(getListOrNull(key)) {
+        "No such list property '$key'"
     }
 
-    operator fun get(key: String, targetModule: String = module): String = requireNotNull(getOrNull(key, targetModule)) {
-        "No such property '$key' for '$targetModule'"
-    }
+    fun rawOrNull(key: String): SCElement? = properties.rawOrNull(key)
 
-
-    fun getListOrNull(key: String, targetModule: String = module): List<String>? {
-        return rawOrNull(key, targetModule)?.asList()?.map { it.toString() }
-    }
-
-    fun getList(key: String, targetModule: String = module): List<String> = requireNotNull(getListOrNull(key, targetModule)) {
-        "No such list property '$key' for '$targetModule'"
-    }
-
-
-    fun rawOrNull(key: String, targetModule: String = module): SCElement? {
-        val container = stonecutter.properties
-        val moduleChain = getInheritChain(targetModule)
-
-        for (module in moduleChain) {
-            container.rawOrNull(module, version, key)?.let { return it }
-        }
-
-        container.rawOrNull(version, key)?.let { return it }
-
-        for (module in moduleChain) {
-            container.rawOrNull(module, key)?.let { return it }
-        }
-
-        return container.rawOrNull(key)
-    }
-
-    fun raw(key: String, targetModule: String = module): SCElement = requireNotNull(rawOrNull(key, targetModule)) {
-        "No such property '$key' for '$targetModule'"
-    }
-
+    fun raw(key: String): SCElement = properties.raw(key)
 
     private data class TraversalFrame(val node: String, val ancestors: Set<String>)
 

@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "${id}",
+  "version": "${version}",
+  "name": "${name}",
+  "description": "${description}",
+  "environment": "${environment}",
+  "license": "${license}",
+  "authors": [
+    ${authors}
+  ],
+  "contributors": [
+    ${contributors}
+  ],
+  "contact": {
+    "sources": "${github}",
+    "issues": "${issues}"
+  },
+  "depends": {
+    ${dependencies}
+  }
+}
