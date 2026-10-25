@@ -11,7 +11,7 @@ authors = ["Me!"]
 #contributors = ["Super Helpful Person"]
 version = "0.0.1"
 environment = "BOTH"
-license = "CCO-1.0"
+license = "CC0-1.0"
 github = "https://github.com/rcubedev/multiloader-template"
 
 
@@ -54,24 +54,24 @@ parchment.version = "2024.11.17"
 inherit = ["common"]
 
 [fabric.deps]
-fabric_loader.supported_range = ">=${VERSION}"
-fabric_api.supported_range = ">=${VERSION}"
+fabricloader.supported_range = ">=${VERSION}"
+fabric-api.supported_range = ">=${VERSION}"
 
 [fabric."1.21.1".deps]
-fabric_loader.version = "0.17.3"
-fabric_api.version = "0.116.1"
+fabricloader.version = "0.17.3"
+fabric-api.version = "0.116.1"
 
 [fabric."26.1.2".deps]
-fabric_loader.version = "0.18.3"
-fabric_api.version = "0.145.4"
+fabricloader.version = "0.18.3"
+fabric-api.version = "0.145.4"
 
 [fabric."26.2".deps]
-fabric_loader.version = "0.18.3"
-fabric_api.version = "0.152.1"
+fabricloader.version = "0.18.3"
+fabric-api.version = "0.152.1"
 
 [fabric."26.3".deps]
-fabric_loader.version = "0.18.3"
-fabric_api.version = "0.160.5"
+fabricloader.version = "0.18.3"
+fabric-api.version = "0.160.5"
 
 
 [neoforge]

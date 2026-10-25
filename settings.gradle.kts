@@ -16,4 +16,13 @@ plugins {
     id("stonecutter-settings")
 }
 
+dependencyResolutionManagement {
+    repositories {
+        maven("https://maven.kikugie.dev/snapshots/") { name = "KikuGie Snapshots" }
+    }
+    versionCatalogs {
+        create("ft") { from("dev.kikugie.fletching-table:fletching-table.catalog:0.2-SNAPSHOT") }
+    }
+}
+
 rootProject.name = "multiloader-template"

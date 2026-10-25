@@ -1,11 +1,17 @@
 [versions]
 stonecutter = "0.10-alpha.12"
 fabric-loom = "1.18-SNAPSHOT"
+neoforged-modDevGradle = "2.0.148"
+serialization-json = "1.7.3"
+serialization-toml = "0.6.1"
 
 [libraries]
 kikugie-stonecutter = { module = "dev.kikugie:stonecutter", version.ref = "stonecutter" }
+serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization-json" }
+serialization-toml = { module = "dev.eav.tomlkt:tomlkt", version.ref = "serialization-toml" }
 
 [plugins]
 kikugie-stonecutter = { id = "dev.kikugie.stonecutter", version.ref = "stonecutter" }
 fabric-loom = { id = "net.fabricmc.fabric-loom", version.ref = "fabric-loom" }
 fabric-loomRemap = { id = "net.fabricmc.fabric-loom-remap", version.ref = "fabric-loom" }
+neoforged-modDevGradle = { id = "net.neoforged.moddev", version.ref = "neoforged-modDevGradle" }
