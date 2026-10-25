@@ -1,3 +1,5 @@
+package config
+
 import dev.kikugie.stonecutter.data.deserialization.SCElement
 import dev.kikugie.stonecutter.data.deserialization.SCNull
 import dev.kikugie.stonecutter.data.deserialization.SCPrimitive

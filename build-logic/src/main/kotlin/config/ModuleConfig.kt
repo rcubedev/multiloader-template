@@ -1,3 +1,5 @@
+package config
+
 import dev.kikugie.stonecutter.build.StonecutterBuildExtension
 import dev.kikugie.stonecutter.data.deserialization.SCElement
 import dev.kikugie.stonecutter.data.deserialization.SCNull
@@ -6,7 +8,7 @@ import org.gradle.api.Project
 import org.gradle.kotlin.dsl.getByType
 import java.util.SequencedSet
 
-class ProjectConfig(val project: Project) {
+class ModuleConfig(val project: Project) {
     private val stonecutter = project.extensions.getByType<StonecutterBuildExtension>()
     private val properties = stonecutter.properties
 
@@ -32,7 +34,6 @@ class ProjectConfig(val project: Project) {
 
     // includes target module too
     fun getInheritChain(targetModule: String = module): SequencedSet<String> {
-        val container = stonecutter.properties
         val chain = linkedSetOf<String>()
         val visited = mutableSetOf<String>()
         val stack = ArrayDeque<TraversalFrame>()
@@ -47,7 +48,7 @@ class ProjectConfig(val project: Project) {
             if (!visited.add(current)) continue
             chain.add(current)
 
-            val parents: List<String> = when (val rawElement = container.rawOrNull(current, "inherit")) {
+            val parents: List<String> = when (val rawElement = properties.rawOrNull(current, "inherit")) {
                 null -> emptyList()
                 is SCNull -> throw IllegalArgumentException("Property '$current.inherit' must be a list, but found null")
                 is SCPrimitive -> throw IllegalArgumentException("Property '$current.inherit' must be a list, but found a primitive: $rawElement")
@@ -61,4 +62,8 @@ class ProjectConfig(val project: Project) {
         }
         return chain
     }
+
+    fun getParents(targetModule: String = module): SequencedSet<String> = getInheritChain(targetModule).apply { removeFirst() }
+
+    val parents: SequencedSet<String> get() = getParents()
 }

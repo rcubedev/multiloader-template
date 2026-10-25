@@ -1,3 +1,5 @@
+package fabric.plugin
+
 // Heavily based on KikuGie/loom-back-compat, under the "Unlicense" licence
 // Link: https://codeberg.org/KikuGie/loom-back-compat/src/commit/fea4018c9741f2a255ad8a133e0a2ccc8e7bcc92/src/main/kotlin/dev/kikugie/loomx/LoomCompatPlugin.kt
 
@@ -14,6 +16,7 @@ import org.gradle.api.tasks.SourceSetContainer
 import org.gradle.api.tasks.TaskProvider
 import org.gradle.jvm.tasks.Jar
 import org.gradle.kotlin.dsl.*
+import org.gradle.kotlin.dsl.get
 import java.io.Serializable
 
 private const val EXTENSION_NAME: String = "loomx"

@@ -1,5 +1,6 @@
 plugins {
     `kotlin-dsl`
+    kotlin("plugin.serialization") version embeddedKotlinVersion
 }
 
 repositories {
@@ -11,28 +12,35 @@ repositories {
 
 dependencies {
     implementation(libs.kikugie.stonecutter)
+    implementation(libs.serialization.json)
+    implementation(libs.serialization.toml)
 }
 
 gradlePlugin {
     plugins {
         register("stonecutterSettings") {
             id = "stonecutter-settings"
-            implementationClass = "StonecutterSettingsPlugin"
+            implementationClass = "plugin.StonecutterSettingsPlugin"
         }
 
         register("modModule") {
             id = "mod-module"
-            implementationClass = "ModModulePlugin"
+            implementationClass = "plugin.ModModulePlugin"
         }
 
         register("modPlatform") {
             id = "mod-platform"
-            implementationClass = "ModPlatformPlugin"
+            implementationClass = "platform.plugin.ModPlatformPlugin"
+        }
+
+        register("modSplitSources") {
+            id = "mod-split-sources"
+            implementationClass = "plugin.ModSplitSourcesPlugin"
         }
 
         register("loomCompat") {
             id = "fabric-loom-compat"
-            implementationClass = "LoomCompatPlugin"
+            implementationClass = "fabric.plugin.LoomCompatPlugin"
         }
     }
 }

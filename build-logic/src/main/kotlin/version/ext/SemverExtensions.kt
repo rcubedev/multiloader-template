@@ -1,3 +1,5 @@
+package version.ext
+
 import dev.kikugie.semver.data.SemanticVersion
 
 // this sets major to specified value, resets minor, patch and metadata

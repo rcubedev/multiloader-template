@@ -1,3 +1,5 @@
+package version
+
 import dev.kikugie.semver.data.SemanticVersion
 
 interface VersionRangeBuilder {

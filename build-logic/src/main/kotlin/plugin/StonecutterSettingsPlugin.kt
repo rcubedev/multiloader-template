@@ -1,3 +1,6 @@
+package plugin
+
+import config.SettingsConfig
 import dev.kikugie.stonecutter.settings.StonecutterSettingsExtension
 import org.gradle.api.Plugin
 import org.gradle.api.initialization.Settings

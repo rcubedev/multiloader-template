@@ -1,4 +1,10 @@
+package version
+
 import dev.kikugie.semver.data.SemanticVersion
+import version.ext.setComponent
+import version.ext.setMajor
+import version.ext.setMinor
+import version.ext.setPatch
 
 sealed interface RangeBound {
     data class Finite(val version: SemanticVersion, val inclusive: Boolean) : RangeBound
@@ -128,7 +134,7 @@ internal object VersionRangeAlgorithms {
                 else -> RangeBound.Finite(a.version, a.inclusive && b.inclusive)
             }
         }
-        else -> error("Unreachable RangeBound state: $a and $b")
+        else -> error("Unreachable version.RangeBound state: $a and $b")
     }
 
     fun strictestMax(a: RangeBound, b: RangeBound): RangeBound = when {
@@ -141,7 +147,7 @@ internal object VersionRangeAlgorithms {
                 else -> RangeBound.Finite(a.version, a.inclusive && b.inclusive)
             }
         }
-        else -> error("Unreachable RangeBound state: $a and $b")
+        else -> error("Unreachable version.RangeBound state: $a and $b")
     }
 }
 

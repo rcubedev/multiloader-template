@@ -1,8 +1,13 @@
+package model
+
+import config.ModuleConfig
 import org.gradle.api.GradleException
+import version.VersionRange
+import version.VersionRangeParser
 
 @JvmInline
 value class DependencyData(val modData: ModData) {
-    private val config: ProjectConfig get() = modData.config
+    private val config: ModuleConfig get() = modData.config
 
     companion object {
         private val VERSION_PLACEHOLDER = Regex("""(\\*)\$\{VERSION}""")
@@ -12,6 +17,10 @@ value class DependencyData(val modData: ModData) {
         "minecraft" to (modData.mc to Side.BOTH),
         "java" to (modData.java.toString() to Side.BOTH)
     )
+
+    val minecraft: Dependency get() = this["minecraft"]
+
+    val java: Dependency get() = this["java"]
 
     val all: Map<String, Dependency> get() = getDependencyNames().mapNotNull { name -> getOrNull(name)?.let { name to it } }.toMap()
 
