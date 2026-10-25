@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "com.example.examplemod.client.mixin",
+  "compatibilityLevel": "JAVA_${java}",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  }
+}
