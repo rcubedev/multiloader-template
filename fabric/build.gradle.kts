@@ -23,14 +23,14 @@ loom {
         named("client") {
             client()
             displayName = "Fabric Client"
-            runDirectory = rootProject.layout.projectDirectory.dir("run/client")
+            runDirectory = layout.settingsDirectory.dir("run/client")
             programArguments.add("--username=Dev")
             generateRunConfig = true
         }
         named("server") {
             server()
             displayName = "Fabric Server"
-            runDirectory = rootProject.layout.projectDirectory.dir("run/server")
+            runDirectory = layout.settingsDirectory.dir("run/server")
             generateRunConfig = true
         }
     }

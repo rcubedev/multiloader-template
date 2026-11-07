@@ -20,14 +20,14 @@ neoForge {
     runs {
         register("client") {
             client()
-            gameDirectory = rootProject.layout.projectDirectory.dir("run/client")
-            ideName = "NeoForge Client (${project.path})"
+            gameDirectory = layout.settingsDirectory.dir("run/client")
+            ideName = "NeoForge Client (${path})"
             programArgument("--username=Dev")
         }
         register("server") {
             server()
-            gameDirectory = rootProject.layout.projectDirectory.dir("run/server")
-            ideName = "NeoForge Server (${project.path})"
+            gameDirectory = layout.settingsDirectory.dir("run/server")
+            ideName = "NeoForge Server (${path})"
         }
     }
 }
