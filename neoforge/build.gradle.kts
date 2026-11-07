@@ -22,12 +22,20 @@ neoForge {
             client()
             gameDirectory = layout.settingsDirectory.dir("run/client")
             ideName = "NeoForge Client (${path})"
+            sourceSet = sourceSets.client
             programArgument("--username=Dev")
         }
         register("server") {
             server()
             gameDirectory = layout.settingsDirectory.dir("run/server")
             ideName = "NeoForge Server (${path})"
+        }
+    }
+
+    mods {
+        register(modData.id) {
+            sourceSet(sourceSets.main.get())
+            sourceSet(sourceSets.client.get())
         }
     }
 }
