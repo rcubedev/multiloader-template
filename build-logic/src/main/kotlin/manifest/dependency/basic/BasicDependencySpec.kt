@@ -1,7 +1,8 @@
 package manifest.dependency.basic
 
 import manifest.dependency.DependencySpec
-import model.DepType
+import model.dependency.DependencyType
+import version.VersionRange
 
-data class BasicDependencySpec(override val id: String, override val type: DepType,
-                               override val range: String?, override val reason: String?) : DependencySpec
+data class BasicDependencySpec(override val id: String, override val type: DependencyType,
+                               override val range: VersionRange, override val reason: String) : DependencySpec

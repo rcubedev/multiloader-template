@@ -24,7 +24,7 @@ abstract class ModPlatformPlugin : Plugin<Project> {
         val replacements = MetadataGenerator.DEFAULT.replacements(modData)
 
         val outputDir = project.layout.buildDirectory.dir("generated/modManifest")
-        val manifestTask = platform.manifestGenerator.register(project.tasks, modData, outputDir)
+        val manifestTask = platform.manifestGenerator.register(project.extensions, project.tasks, modData, outputDir)
 
         project.extensions.getByType<JavaPluginExtension>().sourceSets.named("main") {
             resources.srcDir(project.files(outputDir).builtBy(manifestTask))

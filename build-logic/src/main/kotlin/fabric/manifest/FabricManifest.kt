@@ -39,6 +39,7 @@ data class FabricManifest(
     val provides: List<String> = emptyList(),
     val depends: Map<String, SerializableSemVerRange> = emptyMap(),
     val recommends: Map<String, SerializableSemVerRange> = emptyMap(),
+    val suggests: Map<String, SerializableSemVerRange> = emptyMap(),
     val breaks: Map<String, SerializableSemVerRange> = emptyMap(),
     val conflicts: Map<String, SerializableSemVerRange> = emptyMap()
 ) {

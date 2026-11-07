@@ -1,29 +1,39 @@
 package fabric.manifest
 
-import fabric.manifest.entrypoint.EntrypointSpec
-import fabric.manifest.mixin.FabricMixinBuilder
+import fabric.manifest.contact.ContactHandler
+import fabric.manifest.dependency.FabricDependencyHandler
+import fabric.manifest.entrypoint.EntrypointHandler
+import fabric.manifest.mixin.FabricMixinHandler
 import manifest.ModManifestSpec
-import manifest.dependency.basic.BasicDependencyBuilder
 import model.ModData
 import javax.inject.Inject
 
 abstract class FabricManifestSpec @Inject constructor(modData: ModData) : ModManifestSpec(modData) {
     var accessWidener: String? = null
 
-    internal val entrypoints = mutableListOf<EntrypointSpec>()
-    internal val contact = mutableMapOf<String, String>()
+    internal val mixinHandler = FabricMixinHandler()
+    internal val dependencyHandler = FabricDependencyHandler()
+    internal val entrypointHandler = EntrypointHandler()
+    internal val contactHandler = ContactHandler()
+    internal val provides = mutableListOf<String>()
 
-    fun entrypoint(type: String, value: String, adapter: String? = null) {
-        entrypoints += EntrypointSpec(type, value, adapter)
+    override fun provides(vararg ids: String) {
+        provides.addAll(ids)
     }
 
-    fun mixin(config: String, configure: FabricMixinBuilder.() -> Unit) =
-        addMixin(FabricMixinBuilder(config), configure)
+    fun mixins(configure: FabricMixinHandler.() -> Unit) {
+        mixinHandler.configure()
+    }
 
-    fun dependency(id: String, configure: BasicDependencyBuilder.() -> Unit) =
-        addDependency(BasicDependencyBuilder(id), configure)
+    fun dependencies(configure: FabricDependencyHandler.() -> Unit) {
+        dependencyHandler.configure()
+    }
 
-    fun contact(key: String, value: String) {
-        contact[key] = value
+    fun entrypoints(configure: EntrypointHandler.() -> Unit) {
+        entrypointHandler.configure()
+    }
+
+    fun contacts(configure: ContactHandler.() -> Unit) {
+        contactHandler.configure()
     }
 }

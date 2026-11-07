@@ -1,13 +1,12 @@
 package manifest.dependency
 
 import manifest.ManifestDsl
-import model.DepType
+import model.dependency.DependencyType
 
 @ManifestDsl
 interface DependencyBuilder<out D : DependencySpec> {
-    var type: DepType
-    var range: String?
-    var reason: String?
+    var type: DependencyType
+    var reason: String
 
     fun build(): D
 }

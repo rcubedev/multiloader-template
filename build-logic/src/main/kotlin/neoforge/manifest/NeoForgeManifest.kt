@@ -28,7 +28,8 @@ data class NeoForgeManifest(
     val showAsDataPack: Boolean = false,
     @EncodeDefault(EncodeDefault.Mode.NEVER)
     val services: List<String> = emptyList(),
-    val issueTrackerURL: String,
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val issueTrackerURL: String = "",
 
     val mods: List<Mod>,
     @EncodeDefault(EncodeDefault.Mode.NEVER)
@@ -79,6 +80,8 @@ data class NeoForgeManifest(
         val modId: String,
         @EncodeDefault(EncodeDefault.Mode.NEVER)
         val type: String = "required",
+        @EncodeDefault(EncodeDefault.Mode.NEVER)
+        val reason: String = "",
         @Serializable(with = MavenVersionRangeSerializer::class)
         val versionRange: MavenVersionRange,
         @EncodeDefault(EncodeDefault.Mode.NEVER)

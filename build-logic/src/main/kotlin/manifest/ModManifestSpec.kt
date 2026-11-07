@@ -1,14 +1,10 @@
 package manifest
 
-import manifest.dependency.DependencyBuilder
-import manifest.dependency.DependencySpec
-import manifest.dependency.basic.BasicDependencySpec
-import manifest.mixin.MixinBuilder
-import manifest.mixin.basic.BasicMixinSpec
-import manifest.mixin.MixinSpec
-import model.DepType
 import model.ModData
 import model.Side
+import model.version.VersionEntry
+import org.gradle.api.GradleException
+import version.VersionRange
 
 @ManifestDsl
 abstract class ModManifestSpec(modData: ModData) {
@@ -24,42 +20,35 @@ abstract class ModManifestSpec(modData: ModData) {
     var sources: String? = modData.github
     var issues: String? = modData.issues
 
-    var provides: List<String> = emptyList()
-
+    internal var javaRange: VersionRange? = null
     internal val authors = modData.authors.toMutableList()
     internal val contributors = modData.contributors.toMutableList()
-    internal val mixins = mutableListOf<MixinSpec>()
-    internal val dependencies = mutableListOf<DependencySpec>()
 
-    fun author(name: String) {
-        authors += name
+    fun java(versionEntry: VersionEntry) {
+        java(versionEntry.requiredRange)
+    }
+
+    fun java(range: VersionRange) {
+        javaRange = range
     }
 
     fun authors(vararg names: String) {
         authors.addAll(names)
     }
 
-    fun contributor(name: String) {
-        contributors += name
-    }
-
     fun contributors(vararg names: String) {
         contributors.addAll(names)
     }
 
-    fun dependency(id: String, type: DepType = DepType.REQUIRED, range: String? = null, reason: String? = null) {
-        dependencies += BasicDependencySpec(id, type, range, reason)
+    abstract fun provides(vararg ids: String)
+
+    internal fun validate() {
+        if (authors.isEmpty()) {
+            throw GradleException("No authors set. Set mod.authors in properties or call authors(...) in $EXTENSION_NAME { }")
+        }
     }
 
-    fun mixin(config: String) {
-        mixins += BasicMixinSpec(config)
-    }
-
-    internal fun <B : MixinBuilder<*>> addMixin(builder: B, configure: B.() -> Unit) {
-        mixins += builder.apply(configure).build()
-    }
-
-    internal fun <D : DependencyBuilder<*>> addDependency(builder: D, configure: D.() -> Unit) {
-        dependencies += builder.apply(configure).build()
+    companion object {
+        const val EXTENSION_NAME = "manifest"
     }
 }

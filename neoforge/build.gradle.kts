@@ -7,11 +7,11 @@ plugins {
 
 neoForge {
     enable {
-        version = modData.dependencies["neoforge"].version
+        version = modData.versions["neoforge"].version
     }
 
     parchment {
-        modData.dependencies.getOrNull("parchment")?.let {
+        modData.versions.getOrNull("parchment")?.let {
             mappingsVersion = it.version
             minecraftVersion = modData.mc
         }

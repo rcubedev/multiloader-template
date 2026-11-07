@@ -1,10 +1,14 @@
 package fabric.manifest
 
+import fabric.manifest.mixin.FabricMixinSpec
 import kotlinx.serialization.json.Json
 import manifest.ManifestGenerator
+import manifest.ModManifestSpec
 import model.ModData
 import model.Side
+import model.dependency.DependencyType
 import org.gradle.api.file.Directory
+import org.gradle.api.plugins.ExtensionContainer
 import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.TaskContainer
 import org.gradle.api.tasks.TaskProvider
@@ -12,35 +16,59 @@ import org.gradle.kotlin.dsl.*
 import task.WriteTextFileTask
 
 object FabricManifestGenerator : ManifestGenerator {
+    private const val JAVA = "java"
     private val json = Json { prettyPrint = true; explicitNulls = false }
 
-    override fun register(tasks: TaskContainer, modData: ModData, outputDir: Provider<Directory>): TaskProvider<*> =
-        tasks.register<WriteTextFileTask>("generateModManifest") {
+    override fun register(extensions: ExtensionContainer, tasks: TaskContainer, modData: ModData, outputDir: Provider<Directory>): TaskProvider<*> {
+        val spec = extensions.create<FabricManifestSpec>(ModManifestSpec.EXTENSION_NAME, modData)
+        return tasks.register<WriteTextFileTask>("generateModManifest") {
             outputFile.set(outputDir.map { it.file("fabric.mod.json") })
-            text.set(json.encodeToString(build(modData)))
+            text.set(project.provider { render(spec) })
+        }
+    }
+
+    private fun render(spec: FabricManifestSpec): String = json.encodeToString(build(spec))
+
+    private fun build(spec: FabricManifestSpec): FabricManifest {
+        spec.validate()
+
+        val dependencies = spec.dependencyHandler.specs
+        fun ranges(type: DependencyType) = dependencies
+            .filter { it.type == type }
+            .associate { it.id to it.range.toSemVer() }
+
+        val contact = buildMap {
+            spec.homepage?.let { put("homepage", it) }
+            spec.sources?.let { put("sources", it) }
+            spec.issues?.let { put("issues", it) }
+            putAll(spec.contactHandler.entries)
         }
 
-    private fun build(data: ModData) = FabricManifest(
-        id = data.id,
-        version = data.version,
-        name = data.name,
-        description = data.description,
-        license = data.license,
-        environment = data.environment,
-        mixins = listOf(
-            FabricManifest.Mixin("${data.id}.mixins.json"),
-            FabricManifest.Mixin("${data.id}.fabric.mixins.json"),
-            FabricManifest.Mixin("${data.id}.client.mixins.json", environment = Side.CLIENT),
-            FabricManifest.Mixin("${data.id}.client.fabric.mixins.json", environment = Side.CLIENT),
-        ),
-        authors = data.authors,
-        contributors = data.contributors,
-        contact = mapOf(
-            "sources" to data.github,
-            "issues" to data.issues
-        ),
-        depends = data.dependencies.explicit.mapValues { (_, dep) -> dep.range.toSemVer() }
-    )
+        return FabricManifest(
+            id = spec.id,
+            version = spec.version,
+            name = spec.name,
+            description = spec.description,
+            license = spec.license,
+            icon = spec.icon.orEmpty(),
+            environment = spec.environment,
+            entrypoints = spec.entrypointHandler.specs
+                .groupBy({ it.type }, { FabricManifest.Entrypoint(it.value, it.adapter) }),
+            mixins = spec.mixinHandler.specs.map {
+                FabricManifest.Mixin(it.config, (it as? FabricMixinSpec)?.environment ?: Side.BOTH)
+            },
+            accessWidener = spec.accessWidener.orEmpty(),
+            authors = spec.authors,
+            contributors = spec.contributors,
+            contact = contact,
+            provides = spec.provides,
+            depends = ranges(DependencyType.REQUIRED) + (spec.javaRange?.let { mapOf(JAVA to it.toSemVer()) } ?: emptyMap()),
+            recommends = ranges(DependencyType.OPTIONAL),
+            suggests = ranges(DependencyType.SUGGESTED),
+            breaks = ranges(DependencyType.INCOMPATIBLE),
+            conflicts = ranges(DependencyType.DISCOURAGED)
+        )
+    }
 }
 
 /*tasks.register<FabricModJsonV1Task>("generateModManifest") {

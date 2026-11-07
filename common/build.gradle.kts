@@ -32,7 +32,7 @@ dependencies {
     if (!project.loomx.isUnobfuscated) {
         mappings(loom.layered {
             officialMojangMappings()
-            modData.dependencies.getOrNull("parchment")?.version?.let { parchmentVersion ->
+            modData.versions.getOrNull("parchment")?.version?.let { parchmentVersion ->
                 parchment("org.parchmentmc.data:parchment-${modData.mc}:$parchmentVersion@zip")
             }
         })

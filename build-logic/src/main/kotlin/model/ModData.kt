@@ -1,6 +1,7 @@
 package model
 
 import config.ModuleConfig
+import model.version.VersionData
 import org.gradle.api.GradleException
 import kotlin.text.toInt
 import kotlin.text.uppercase
@@ -31,5 +32,5 @@ class ModData(val config: ModuleConfig) {
     val github: String get() = config["mod.github"]
     val issues: String get() = config.getOrNull("mod.issues") ?: "${github.removeSuffix("/")}/issues"
 
-    val dependencies: DependencyData get() = DependencyData(this)
+    val versions: VersionData get() = VersionData(this)
 }
