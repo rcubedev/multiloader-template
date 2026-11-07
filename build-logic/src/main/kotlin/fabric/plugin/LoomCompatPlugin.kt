@@ -50,11 +50,11 @@ abstract class LoomCompatPlugin : Plugin<ExtensionAware> {
 }
 
 abstract class LoomCompatProjectExtension(private val project: Project) {
+    private val variantContainer: LoomCompatVariantSelectorContainer? = project.gradle.extensions.findByType<LoomCompatVariantSelectorContainer>()
+
     val isUnobfuscated: Boolean = project.isUnobfuscated()
     val modJar: TaskProvider<Jar> by lazy { project.jarTask("jar") }
     val modSourcesJar: TaskProvider<Jar> by lazy { project.jarTask("sourcesJar") }
-
-    private val variantContainer: LoomCompatVariantSelectorContainer? = project.gradle.extensions.findByType<LoomCompatVariantSelectorContainer>()
 
     init {
         if (isUnobfuscated) project.configureUnobfLoom()
@@ -127,20 +127,23 @@ abstract class LoomCompatProjectExtension(private val project: Project) {
                 "Property $REMAP_STATE_KEY is not a boolean"
             }
 
-            plugins.hasPlugin(STONECUTTER_PLUGIN) -> try {
-                val build = the<StonecutterBuildExtension>()
-                build.current.parsed >= "26"
-            } catch (_: ClassNotFoundException) {
-                fetchVariantFromSettingsContainer() ?: cannotFindLoomVariant()
-            }
-
-            else -> fetchVariantFromSettingsContainer() ?: cannotFindLoomVariant()
+            else -> fetchVariantFromSettingsContainer() ?: stonecutterVariantOrNull() ?: cannotFindLoomVariant()
         }
     }
 
     private fun Project.fetchVariantFromSettingsContainer(): Boolean? {
-        val selector = variantContainer?.loomVariantSelector?.orNull
-        return selector?.isUnobfuscated(this)
+        val selector = variantContainer?.loomVariantSelector?.orNull ?: return null
+        return with(selector) { isUnobfuscated() } // fixme resolves to other ext func
+    }
+
+    private fun Project.stonecutterVariantOrNull(): Boolean? {
+        if (!plugins.hasPlugin(STONECUTTER_PLUGIN)) return null
+        return try {
+            val build = the<StonecutterBuildExtension>()
+            build.current.parsed >= "26"
+        } catch (_: ClassNotFoundException) {
+            null
+        }
     }
 
     private fun cannotFindLoomVariant(): Nothing {
@@ -149,7 +152,7 @@ abstract class LoomCompatProjectExtension(private val project: Project) {
 
             Resolve this by doing one of the following:
             - Declare either project property '$UNOBF_STATE_KEY'=true|false or '$REMAP_STATE_KEY'=true|false
-            - Apply the plugin to 'settings.gradle(.kts)' and configure a variant selector with `loomCompat.unobfuscated { this: Project -> ... } `
+            - Apply the plugin to 'settings.gradle(.kts)' and configure a variant selector with `$EXTENSION_NAME.unobfuscated { this: Project -> ... }`
             - Apply Stonecutter and ensure the version format is compatible
             """.trimIndent())
     }
@@ -187,7 +190,7 @@ abstract class LoomCompatVariantSelectorContainer {
     abstract val loomVariantSelector: Property<LoomVariantSelector>
 
     fun interface LoomVariantSelector : Serializable {
-        fun isUnobfuscated(project: Project): Boolean
+        fun Project.isUnobfuscated(): Boolean
     }
 }
 
