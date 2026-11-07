@@ -10,7 +10,6 @@ import org.gradle.api.tasks.TaskContainer
 import org.gradle.api.tasks.TaskProvider
 import org.gradle.kotlin.dsl.*
 import task.WriteTextFileTask
-import version.VersionRangeParser
 
 object NeoForgeManifestGenerator : ManifestGenerator {
     override fun register(tasks: TaskContainer, modData: ModData, outputDir: Provider<Directory>): TaskProvider<*> =
@@ -50,7 +49,13 @@ object NeoForgeManifestGenerator : ManifestGenerator {
                             side = dep.side
                         )
                     }
-            )
+            ),
+            mixins = listOf(
+                NeoForgeManifest.Mixin("${data.id}.mixins.json"),
+                NeoForgeManifest.Mixin("${data.id}.neoforge.mixins.json"),
+                NeoForgeManifest.Mixin("${data.id}.client.mixins.json"),
+                NeoForgeManifest.Mixin("${data.id}.client.neoforge.mixins.json")
+            ),
         )
     }
 }

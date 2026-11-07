@@ -3,6 +3,7 @@ package fabric.manifest
 import kotlinx.serialization.json.Json
 import manifest.ManifestGenerator
 import model.ModData
+import model.Side
 import org.gradle.api.file.Directory
 import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.TaskContainer
@@ -26,6 +27,12 @@ object FabricManifestGenerator : ManifestGenerator {
         description = data.description,
         license = data.license,
         environment = data.environment,
+        mixins = listOf(
+            FabricManifest.Mixin("${data.id}.mixins.json"),
+            FabricManifest.Mixin("${data.id}.fabric.mixins.json"),
+            FabricManifest.Mixin("${data.id}.client.mixins.json", environment = Side.CLIENT),
+            FabricManifest.Mixin("${data.id}.client.fabric.mixins.json", environment = Side.CLIENT),
+        ),
         authors = data.authors,
         contributors = data.contributors,
         contact = mapOf(
