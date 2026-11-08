@@ -4,6 +4,12 @@ plugins {
     alias(ft.plugins.mixin)
 }
 
+repositories {
+    exclusive("https://maven2.bai.lol", "BadAsIntended") {
+        includeGroup("lol.bai")
+    }
+}
+
 loom {
     splitEnvironmentSourceSets()
 
@@ -38,7 +44,9 @@ dependencies {
         })
     }
 
-    compileOnly("net.fabricmc:sponge-mixin:0.14.0+mixin.0.8.6")
+    compileOnly("lol.bai:fabric-loader-environment:0.0.1")
+
+    loaderLibraries("net.fabricmc:sponge-mixin:0.14.0+mixin.0.8.6")
 
     compileOnly("io.github.llamalad7:mixinextras-common:0.3.5")
     annotationProcessor("io.github.llamalad7:mixinextras-common:0.3.5")
