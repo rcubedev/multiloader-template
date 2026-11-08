@@ -42,7 +42,7 @@ object NeoForgeManifestGenerator : ManifestGenerator<NeoForgePlatformSpec> {
             )
         }
 
-        val allMods = manifest.modHandler.specs
+        val allMods = manifest.modHandler.specs.get()
         val features = allMods
             .mapNotNull { mod -> mod.javaRange?.let { mod.id to NeoForgeManifest.Features(it.toMaven()) } }
             .toMap()

@@ -5,6 +5,7 @@ import neoforge.manifest.mod.main.MainModBuilder
 import neoforge.manifest.mod.standalone.StandaloneModBuilder
 import org.gradle.api.GradleException
 import org.gradle.api.provider.ListProperty
+import org.gradle.api.provider.Provider
 import org.gradle.kotlin.dsl.newInstance
 import javax.inject.Inject
 
@@ -12,11 +13,10 @@ abstract class NeoForgeModHandler @Inject constructor(private val spec: NeoForge
     internal abstract val entries: ListProperty<NeoForgeModSpec>
     internal val mainMod: NeoForgeModBuilder = spec.objects.newInstance<MainModBuilder>(spec)
 
-    internal val specs: List<NeoForgeModSpec> by lazy {
-        entries.get().also { built ->
-            val duplicates = built.groupingBy { it.id }.eachCount().filterValues { it > 1 }.keys
-            if (duplicates.isNotEmpty()) throw GradleException("Duplicate mod ids: ${duplicates.joinToString(", ")}")
-        }
+    internal val specs: Provider<List<NeoForgeModSpec>> = entries.map { built ->
+        val duplicates = built.groupingBy { it.id }.eachCount().filterValues { it > 1 }.keys
+        if (duplicates.isNotEmpty()) throw GradleException("Duplicate mod ids: ${duplicates.joinToString(", ")}")
+        built
     }
 
     init {
