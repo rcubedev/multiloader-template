@@ -3,36 +3,35 @@ package neoforge.manifest
 import dev.eav.tomlkt.Toml
 import kotlinx.serialization.encodeToString
 import manifest.ManifestGenerator
-import manifest.ModManifestSpec
-import model.ModData
+import manifest.registered.RegisteredManifest
 import model.Side
 import model.dependency.DependencyType
-import neoforge.manifest.dependency.NeoForgeDependencySpec
+import neoforge.dependency.NeoForgeDependencySpec
 import neoforge.manifest.mod.NeoForgeModSpec
-import org.gradle.api.file.Directory
-import org.gradle.api.plugins.ExtensionContainer
-import org.gradle.api.provider.Provider
-import org.gradle.api.tasks.TaskContainer
-import org.gradle.api.tasks.TaskProvider
+import neoforge.platform.NeoForgePlatformSpec
 import org.gradle.kotlin.dsl.*
 import task.WriteTextFileTask
 import version.VersionRangeParser
 
-object NeoForgeManifestGenerator : ManifestGenerator {
+object NeoForgeManifestGenerator : ManifestGenerator<NeoForgePlatformSpec> {
     private val toml = Toml {}
 
-    override fun register(extensions: ExtensionContainer, tasks: TaskContainer, modData: ModData, outputDir: Provider<Directory>): TaskProvider<*> {
-        val spec = extensions.create<NeoForgeManifestSpec>(ModManifestSpec.EXTENSION_NAME, modData)
-        return tasks.register<WriteTextFileTask>("generateModManifest") {
-            outputFile.set(outputDir.map { it.file("META-INF/neoforge.mods.toml") })
-            text.set(project.provider { render(spec) })
+    override fun register(spec: NeoForgePlatformSpec): RegisteredManifest {
+        val outputDir = spec.objects.directoryProperty()
+            .convention(spec.layout.buildDirectory.dir(ManifestGenerator.CONVENTION_DIR))
+
+        val task = spec.tasks.register<WriteTextFileTask>("generateModManifest") {
+            outputFile.set(outputDir.file("META-INF/neoforge.mods.toml"))
+            text.set(spec.providers.provider { render(spec) })
         }
+        return RegisteredManifest(task, outputDir)
     }
 
-    private fun render(spec: NeoForgeManifestSpec): String = toml.encodeToString(build(spec))
+    private fun render(spec: NeoForgePlatformSpec): String = toml.encodeToString(build(spec))
 
-    private fun build(spec: NeoForgeManifestSpec): NeoForgeManifest {
-        spec.validate()
+    private fun build(spec: NeoForgePlatformSpec): NeoForgeManifest {
+        val manifest = spec.manifestSpec
+        manifest.validate()
         val dependencies = spec.dependencyHandler.specs.map {
             NeoForgeManifest.Dependency(
                 modId = it.id,
@@ -43,23 +42,23 @@ object NeoForgeManifestGenerator : ManifestGenerator {
             )
         }
 
-        val allMods = spec.modHandler.specs
+        val allMods = manifest.modHandler.specs
         val features = allMods
             .mapNotNull { mod -> mod.javaRange?.let { mod.id to NeoForgeManifest.Features(it.toMaven()) } }
             .toMap()
 
         return NeoForgeManifest(
-            loaderVersion = VersionRangeParser.parse(spec.loaderVersion).toMaven(),
-            license = spec.license,
-            showAsResourcePack = spec.showAsResourcePack,
-            showAsDataPack = spec.showAsDataPack,
-            services = spec.services,
-            issueTrackerURL = spec.issues.orEmpty(),
-            mods = allMods.map { it.toModel(spec.name) },
+            loaderVersion = VersionRangeParser.parse(manifest.loaderVersion).toMaven(),
+            license = manifest.license,
+            showAsResourcePack = manifest.showAsResourcePack,
+            showAsDataPack = manifest.showAsDataPack,
+            services = manifest.services,
+            issueTrackerURL = manifest.issues.orEmpty(),
+            mods = allMods.map { it.toModel(manifest.name) },
             features = features,
-            dependencies = if (dependencies.isEmpty()) emptyMap() else mapOf(spec.id to dependencies),
-            mixins = spec.mixinHandler.specs.map { NeoForgeManifest.Mixin(it.config) },
-            accessTransformers = spec.accessTransformers.map { NeoForgeManifest.AccessTransformer(it) }
+            dependencies = if (dependencies.isEmpty()) emptyMap() else mapOf(manifest.id to dependencies),
+            mixins = manifest.mixinHandler.specs.map { NeoForgeManifest.Mixin(it.config) },
+            accessTransformers = manifest.accessTransformers.map { NeoForgeManifest.AccessTransformer(it) }
         )
     }
 

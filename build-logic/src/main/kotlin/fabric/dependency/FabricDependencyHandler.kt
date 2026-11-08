@@ -1,7 +1,7 @@
-package fabric.manifest.dependency
+package fabric.dependency
 
-import manifest.dependency.DependencyHandler
-import manifest.dependency.basic.BasicDependencyBuilder
+import dependency.DependencyHandler
+import dependency.basic.BasicDependencyBuilder
 import model.version.VersionEntry
 
 class FabricDependencyHandler internal constructor() : DependencyHandler() {

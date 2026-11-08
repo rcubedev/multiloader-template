@@ -1,4 +1,4 @@
-package manifest.dependency
+package dependency
 
 import model.dependency.DependencyType
 import version.VersionRange

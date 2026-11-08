@@ -1,6 +1,6 @@
-package neoforge.manifest.dependency
+package neoforge.dependency
 
-import manifest.dependency.DependencyHandler
+import dependency.DependencyHandler
 import model.version.VersionEntry
 
 class NeoForgeDependencyHandler internal constructor() : DependencyHandler() {

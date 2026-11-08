@@ -1,6 +1,6 @@
-package neoforge.manifest.dependency
+package neoforge.dependency
 
-import manifest.dependency.DependencySpec
+import dependency.DependencySpec
 import model.dependency.DependencyType
 import model.Side
 import version.VersionRange

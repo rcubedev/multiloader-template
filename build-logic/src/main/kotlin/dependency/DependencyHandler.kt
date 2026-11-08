@@ -1,7 +1,7 @@
-package manifest.dependency
+package dependency
 
 import manifest.ManifestDsl
-import manifest.dependency.basic.BasicDependencySpec
+import dependency.basic.BasicDependencySpec
 import model.dependency.DependencyType
 import model.version.VersionEntry
 import version.VersionRange

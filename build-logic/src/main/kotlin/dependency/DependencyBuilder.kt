@@ -1,4 +1,4 @@
-package manifest.dependency
+package dependency
 
 import manifest.ManifestDsl
 import model.dependency.DependencyType

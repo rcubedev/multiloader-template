@@ -11,6 +11,7 @@ import org.gradle.kotlin.dsl.getByType
 import org.gradle.kotlin.dsl.withType
 import org.gradle.language.jvm.tasks.ProcessResources
 import platform.Platform
+import platform.PlatformContext
 import plugin.ModModulePlugin
 
 abstract class ModPlatformPlugin : Plugin<Project> {
@@ -20,17 +21,14 @@ abstract class ModPlatformPlugin : Plugin<Project> {
         val modData = project.extensions.getByName<ModData>("modData")
         val moduleConfig = project.extensions.getByName<ModuleConfig>("moduleConfig")
 
-        val platform = Platform.resolve(moduleConfig)
+        val registered = Platform.resolve(moduleConfig).register(PlatformContext(project, modData))
         val replacements = MetadataGenerator.DEFAULT.replacements(modData)
 
-        val outputDir = project.layout.buildDirectory.dir("generated/modManifest")
-        val manifestTask = platform.manifestGenerator.register(project.extensions, project.tasks, modData, outputDir)
-
         project.extensions.getByType<JavaPluginExtension>().sourceSets.named("main") {
-            resources.srcDir(project.files(outputDir).builtBy(manifestTask))
+            resources.srcDir(project.files(registered.manifest.outputDir).builtBy(registered.manifest.task))
         }
 
-        project.tasks.withType<ProcessResources> {
+        project.tasks.withType<ProcessResources>().configureEach {
             inputs.properties(replacements)
             filesMatching(listOf("pack.mcmeta", "*.mixins.json")) { expand(replacements) }
         }

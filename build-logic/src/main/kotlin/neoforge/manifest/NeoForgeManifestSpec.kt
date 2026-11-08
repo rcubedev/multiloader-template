@@ -3,7 +3,6 @@ package neoforge.manifest
 import manifest.ModManifestSpec
 import manifest.mixin.MixinHandler
 import model.ModData
-import neoforge.manifest.dependency.NeoForgeDependencyHandler
 import neoforge.manifest.mod.NeoForgeModHandler
 import javax.inject.Inject
 
@@ -21,7 +20,6 @@ abstract class NeoForgeManifestSpec @Inject constructor(modData: ModData) : ModM
 
     internal val modHandler = NeoForgeModHandler(this)
     internal val mixinHandler = MixinHandler()
-    internal val dependencyHandler = NeoForgeDependencyHandler()
 
     override fun provides(vararg ids: String) = modHandler.provide(*ids)
 
@@ -31,9 +29,5 @@ abstract class NeoForgeManifestSpec @Inject constructor(modData: ModData) : ModM
 
     fun mixins(configure: MixinHandler.() -> Unit) {
         mixinHandler.configure()
-    }
-
-    fun dependencies(configure: NeoForgeDependencyHandler.() -> Unit) {
-        dependencyHandler.configure()
     }
 }

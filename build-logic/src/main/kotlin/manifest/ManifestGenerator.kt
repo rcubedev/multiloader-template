@@ -1,12 +1,12 @@
 package manifest
 
-import model.ModData
-import org.gradle.api.file.Directory
-import org.gradle.api.plugins.ExtensionContainer
-import org.gradle.api.provider.Provider
-import org.gradle.api.tasks.TaskContainer
-import org.gradle.api.tasks.TaskProvider
+import manifest.registered.RegisteredManifest
+import platform.PlatformSpec
 
-interface ManifestGenerator {
-    fun register(extensions: ExtensionContainer, tasks: TaskContainer, modData: ModData, outputDir: Provider<Directory>): TaskProvider<*>
+interface ManifestGenerator<in S : PlatformSpec> {
+    fun register(spec: S): RegisteredManifest
+
+    companion object {
+        internal const val CONVENTION_DIR = "generated/modManifest"
+    }
 }

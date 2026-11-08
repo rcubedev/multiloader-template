@@ -44,11 +44,7 @@ abstract class ModManifestSpec(modData: ModData) {
 
     internal fun validate() {
         if (authors.isEmpty()) {
-            throw GradleException("No authors set. Set mod.authors in properties or call authors(...) in $EXTENSION_NAME { }")
+            throw GradleException("No authors set. Set mod.authors in properties or call authors(...)")
         }
-    }
-
-    companion object {
-        const val EXTENSION_NAME = "manifest"
     }
 }

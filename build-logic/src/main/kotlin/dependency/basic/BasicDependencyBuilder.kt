@@ -1,6 +1,6 @@
-package manifest.dependency.basic
+package dependency.basic
 
-import manifest.dependency.DependencyBuilder
+import dependency.DependencyBuilder
 import model.dependency.DependencyType
 import version.VersionRange
 

@@ -1,7 +1,6 @@
 package fabric.manifest.contact
 
 import manifest.ManifestDsl
-import manifest.ModManifestSpec
 import org.gradle.api.GradleException
 
 @ManifestDsl
@@ -10,7 +9,7 @@ class ContactHandler internal constructor() {
 
     fun entry(key: String, value: String) {
         if (key in SHARED_KEYS)
-            throw GradleException("'$key' can't be set inside contact { }. Set it with `$key = \"...\"` directly in ${ModManifestSpec.EXTENSION_NAME} { }.")
+            throw GradleException("'$key' can't be set inside contact { }. Set it with `$key = \"...\"` directly.")
 
         entries[key] = value
     }
