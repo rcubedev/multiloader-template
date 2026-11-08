@@ -32,7 +32,7 @@ object NeoForgeManifestGenerator : ManifestGenerator<NeoForgePlatformSpec> {
     private fun build(spec: NeoForgePlatformSpec): NeoForgeManifest {
         val manifest = spec.manifestSpec
         manifest.validate()
-        val dependencies = spec.dependencyHandler.specs.map {
+        val dependencies = spec.dependencyHandler.specs.get().map {
             NeoForgeManifest.Dependency(
                 modId = it.id,
                 type = it.type.toNeoForge(),

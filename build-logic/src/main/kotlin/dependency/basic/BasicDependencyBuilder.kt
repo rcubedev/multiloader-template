@@ -2,11 +2,17 @@ package dependency.basic
 
 import dependency.DependencyBuilder
 import model.dependency.DependencyType
+import org.gradle.api.provider.Property
 import version.VersionRange
+import javax.inject.Inject
 
-class BasicDependencyBuilder internal constructor(private val id: String, private val range: VersionRange) : DependencyBuilder<BasicDependencySpec> {
-    override var type: DependencyType = DependencyType.REQUIRED
-    override var reason: String = ""
+abstract class BasicDependencyBuilder @Inject constructor(private val id: String, private val range: VersionRange,
+                                                          private val type: DependencyType) : DependencyBuilder<BasicDependencySpec> {
+    abstract override val reason: Property<String>
 
-    override fun build(): BasicDependencySpec = BasicDependencySpec(id, type, range, reason)
+    init {
+        reason.convention("").finalizeValueOnRead()
+    }
+
+    override fun build(): BasicDependencySpec = BasicDependencySpec(id, type, range, reason.get())
 }

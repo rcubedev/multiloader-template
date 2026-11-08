@@ -31,7 +31,7 @@ object FabricManifestGenerator : ManifestGenerator<FabricPlatformSpec> {
         val manifest = spec.manifestSpec
         manifest.validate()
 
-        val dependencies = spec.dependencyHandler.specs
+        val dependencies = spec.dependencyHandler.specs.get()
         fun ranges(type: DependencyType) = dependencies
             .filter { it.type == type }
             .associate { it.id to it.range.toSemVer() }

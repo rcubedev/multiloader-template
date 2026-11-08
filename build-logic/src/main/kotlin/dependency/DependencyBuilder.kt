@@ -1,12 +1,11 @@
 package dependency
 
 import manifest.ManifestDsl
-import model.dependency.DependencyType
+import org.gradle.api.provider.Property
 
 @ManifestDsl
 interface DependencyBuilder<out D : DependencySpec> {
-    var type: DependencyType
-    var reason: String
+    val reason: Property<String>
 
     fun build(): D
 }
