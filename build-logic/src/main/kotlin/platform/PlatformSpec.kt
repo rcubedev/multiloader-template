@@ -16,7 +16,7 @@ abstract class PlatformSpec(
     internal val layout: ProjectLayout
 ) {
     internal abstract val manifestSpec: ModManifestSpec
-    internal abstract val dependencyHandler: DependencyHandler
+    internal abstract val dependencyHandler: DependencyHandler<*>
 
     companion object {
         const val EXTENSION_NAME = "platform"
