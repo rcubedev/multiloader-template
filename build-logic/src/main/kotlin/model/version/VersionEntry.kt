@@ -4,7 +4,8 @@ import model.Side
 import org.gradle.api.GradleException
 import version.VersionRange
 
-data class VersionEntry(val name: String, val version: String, val range: VersionRange?, val side: Side) {
+data class VersionEntry(val name: String, val version: String, val range: VersionRange?, val side: Side,
+                        val modrinth: String?, val curseforge: String?) {
     val requiredRange: VersionRange
         get() = range ?: throw GradleException("'$name' has no range")
 

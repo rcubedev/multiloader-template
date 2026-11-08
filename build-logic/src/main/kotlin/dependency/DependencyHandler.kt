@@ -24,7 +24,10 @@ abstract class DependencyHandler<B : DependencyBuilder<*>> @Inject internal cons
     }
 
     protected abstract fun builder(id: String, range: VersionRange, type: DependencyType): B
-    protected open fun builder(versionEntry: VersionEntry, type: DependencyType): B = builder(versionEntry.name, versionEntry.requiredRange, type)
+    protected open fun builder(versionEntry: VersionEntry, type: DependencyType): B = builder(versionEntry.name, versionEntry.requiredRange, type).apply {
+        modrinth.set(versionEntry.modrinth)
+        curseforge.set(versionEntry.curseforge)
+    }
 
     fun required(versionEntry: VersionEntry, configure: B.() -> Unit = {}) = add(builder(versionEntry, DependencyType.REQUIRED), configure)
     fun optional(versionEntry: VersionEntry, configure: B.() -> Unit = {}) = add(builder(versionEntry, DependencyType.OPTIONAL), configure)

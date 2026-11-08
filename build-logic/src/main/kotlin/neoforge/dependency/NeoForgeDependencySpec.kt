@@ -7,4 +7,4 @@ import version.VersionRange
 
 data class NeoForgeDependencySpec(override val id: String, override val type: DependencyType,
                                   override val range: VersionRange, override val reason: String,
-                                  val side: Side) : DependencySpec
+                                  override val modrinth: String?, override val curseforge: String?, val side: Side) : DependencySpec

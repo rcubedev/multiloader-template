@@ -8,4 +8,6 @@ interface DependencySpec {
     val type: DependencyType
     val range: VersionRange
     val reason: String
+    val modrinth: String?
+    val curseforge: String?
 }

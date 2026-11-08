@@ -5,4 +5,5 @@ import model.dependency.DependencyType
 import version.VersionRange
 
 data class BasicDependencySpec(override val id: String, override val type: DependencyType,
-                               override val range: VersionRange, override val reason: String) : DependencySpec
+                               override val range: VersionRange, override val reason: String,
+                               override val modrinth: String?, override val curseforge: String?) : DependencySpec
