@@ -35,7 +35,6 @@ loom {
         }
     }
 }
-val SourceSetContainer.client: NamedDomainObjectProvider<SourceSet> get() = this.named("client")
 
 fletchingTable {
     fabric.configure(sourceSets.main) {
