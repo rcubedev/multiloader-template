@@ -1,9 +1,8 @@
-package neoforge.manifest.mod.standalone
+package neoforge.manifest.mod
 
-import neoforge.manifest.mod.NeoForgeModSpec
 import version.VersionRange
 
-data class StandaloneModSpec(
+data class ModSpec(
     override val id: String,
     override val namespace: String,
     override val version: String,

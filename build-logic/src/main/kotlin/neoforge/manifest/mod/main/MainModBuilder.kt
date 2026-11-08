@@ -2,48 +2,74 @@ package neoforge.manifest.mod.main
 
 import neoforge.manifest.NeoForgeManifestSpec
 import neoforge.manifest.mod.NeoForgeModBuilder
-import neoforge.manifest.mod.NeoForgeModSpec
+import neoforge.manifest.mod.creditsOf
+import neoforge.manifest.mod.ModSpec
+import org.gradle.api.provider.Property
+import org.gradle.api.provider.Provider
 import version.VersionRange
+import javax.inject.Inject
 
-class MainModBuilder(private val spec: NeoForgeManifestSpec) : NeoForgeModBuilder {
+abstract class MainModBuilder @Inject constructor(private val spec: NeoForgeManifestSpec) : NeoForgeModBuilder {
     override val id: String by spec::id
-    override val version: String by spec::version
+    override val version: String get() = spec.version.get()
 
-    override var namespace: String = ""
-    override var displayName: String by spec::name
-    override var description: String?
-        get() = spec.description
-        set(value) { spec.description = value.orEmpty() }
+    abstract override val namespace: Property<String>
+    override val displayName: Property<String> by spec::name
+    override val description: Property<String> by spec::description
 
-    override var credits: String? = null // [Credits]
+    abstract override val credits: Property<String>
 
-    override var logoFile: String? by spec::icon
-    override var logoBlur: Boolean = false
+    override val logoFile: Property<String> by spec::icon
+    abstract override val logoBlur: Property<Boolean>
 
-    override var displayUrl: String? by spec::homepage
-    override var modUrl: String? = null
-    override var updateJsonUrl: String? = null
+    override val displayUrl: Property<String> by spec::homepage
+    abstract override val modUrl: Property<String>
+    abstract override val updateJsonUrl: Property<String>
 
-    override var enumExtensions: String? = null
-    override var featureFlags: String? = null
+    abstract override val enumExtensions: Property<String>
+    abstract override val featureFlags: Property<String>
 
-    internal val javaRange: VersionRange? by spec::javaRange
-    internal val authors: List<String> get() = spec.authors
-    internal val contributors: List<String> get() = spec.contributors
+    init {
+        namespace.convention(id).finalizeValueOnRead()
 
-    internal val builtSpec: MainModSpec = MainModSpec(this)
+        credits.finalizeValueOnRead()
 
-    override fun build(): NeoForgeModSpec = builtSpec
+        logoBlur.convention(false).finalizeValueOnRead()
 
-    override fun java(range: VersionRange): NeoForgeModBuilder = apply {
-        spec.java(range)
+        modUrl.finalizeValueOnRead()
+        updateJsonUrl.finalizeValueOnRead()
+
+        enumExtensions.finalizeValueOnRead()
+        featureFlags.finalizeValueOnRead()
     }
 
-    override fun authors(vararg names: String): NeoForgeModBuilder = apply {
-        spec.authors(*names)
-    }
+    override fun build() = ModSpec(
+        id = id,
+        namespace = namespace.get(),
+        version = version,
+        displayName = displayName.get(),
+        description = description.orNull,
+        logoFile = logoFile.orNull,
+        logoBlur = logoBlur.get(),
+        updateJsonUrl = updateJsonUrl.orNull,
+        modUrl = modUrl.orNull,
+        credits = creditsOf(credits.orNull, spec.contributors.get()),
+        authors = spec.authors.get().joinToString(", ").ifEmpty { "Unknown" },
+        displayUrl = displayUrl.orNull,
+        enumExtensions = enumExtensions.orNull,
+        javaRange = spec.javaRange.orNull,
+        featureFlags = featureFlags.orNull
+    )
 
-    override fun contributors(vararg names: String): NeoForgeModBuilder = apply {
-        spec.contributors(*names)
-    }
+    override fun java(range: VersionRange): NeoForgeModBuilder = apply { spec.java(range) }
+
+    override fun author(name: Provider<String>): NeoForgeModBuilder = apply { spec.author(name) }
+    override fun authors(vararg names: String): NeoForgeModBuilder = apply { spec.authors(*names) }
+    override fun authors(names: Iterable<String>): NeoForgeModBuilder = apply { spec.authors(names) }
+    override fun authors(names: Provider<out Iterable<String>>): NeoForgeModBuilder = apply { spec.authors(names) }
+
+    override fun contributor(name: Provider<String>): NeoForgeModBuilder = apply { spec.contributor(name) }
+    override fun contributors(vararg names: String): NeoForgeModBuilder = apply { spec.contributors(*names) }
+    override fun contributors(names: Iterable<String>): NeoForgeModBuilder = apply { spec.contributors(names) }
+    override fun contributors(names: Provider<out Iterable<String>>): NeoForgeModBuilder = apply { spec.contributors(names) }
 }

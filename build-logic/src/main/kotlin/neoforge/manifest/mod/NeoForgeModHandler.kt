@@ -4,21 +4,43 @@ import neoforge.manifest.NeoForgeManifestSpec
 import neoforge.manifest.mod.main.MainModBuilder
 import neoforge.manifest.mod.standalone.StandaloneModBuilder
 import org.gradle.api.GradleException
+import org.gradle.api.provider.ListProperty
+import org.gradle.kotlin.dsl.newInstance
+import javax.inject.Inject
 
-class NeoForgeModHandler internal constructor(spec: NeoForgeManifestSpec) {
-    internal val mainMod: NeoForgeModBuilder = MainModBuilder(spec)
-    internal val specs = mutableListOf(mainMod.build())
+abstract class NeoForgeModHandler @Inject constructor(private val spec: NeoForgeManifestSpec) {
+    internal abstract val entries: ListProperty<NeoForgeModSpec>
+    internal val mainMod: NeoForgeModBuilder = spec.objects.newInstance<MainModBuilder>(spec)
+
+    internal val specs: List<NeoForgeModSpec> by lazy {
+        entries.get().also { built ->
+            val duplicates = built.groupingBy { it.id }.eachCount().filterValues { it > 1 }.keys
+            if (duplicates.isNotEmpty()) throw GradleException("Duplicate mod ids: ${duplicates.joinToString(", ")}")
+        }
+    }
+
+    init {
+        entries.add(spec.providers.provider { mainMod.build() })
+        entries.addAll(spec.provides.map { ids -> ids.map { stub(it).build() } })
+        entries.finalizeValueOnRead()
+    }
 
     fun main(configure: NeoForgeModBuilder.() -> Unit) {
         mainMod.configure()
     }
 
     fun mod(id: String, version: String, configure: NeoForgeModBuilder.() -> Unit = {}) {
-        if (specs.any { it.id == id }) throw GradleException("Mod '$id' is already registered")
-        specs += StandaloneModBuilder(id, version).apply(configure).build()
+        val builder = newBuilder(id, version).apply(configure)
+        entries.add(spec.providers.provider { builder.build() })
     }
 
-    internal fun provide(vararg ids: String) {
-        ids.forEach { mod(it, "0.0.0") }
+    private fun stub(id: String) = newBuilder(id, PROVIDED_VERSION)
+
+    private fun newBuilder(id: String, version: String): NeoForgeModBuilder {
+        return spec.objects.newInstance<StandaloneModBuilder>(id, version)
+    }
+
+    private companion object {
+        const val PROVIDED_VERSION = "0.0.0"
     }
 }

@@ -9,7 +9,7 @@ import model.dependency.DependencyType
 import neoforge.dependency.NeoForgeDependencySpec
 import neoforge.manifest.mod.NeoForgeModSpec
 import neoforge.platform.NeoForgePlatformSpec
-import org.gradle.kotlin.dsl.*
+import org.gradle.kotlin.dsl.register
 import task.WriteTextFileTask
 import version.VersionRangeParser
 
@@ -48,17 +48,17 @@ object NeoForgeManifestGenerator : ManifestGenerator<NeoForgePlatformSpec> {
             .toMap()
 
         return NeoForgeManifest(
-            loaderVersion = VersionRangeParser.parse(manifest.loaderVersion).toMaven(),
-            license = manifest.license,
-            showAsResourcePack = manifest.showAsResourcePack,
-            showAsDataPack = manifest.showAsDataPack,
-            services = manifest.services,
-            issueTrackerURL = manifest.issues.orEmpty(),
-            mods = allMods.map { it.toModel(manifest.name) },
+            loaderVersion = VersionRangeParser.parse(manifest.loaderVersion.get()).toMaven(),
+            license = manifest.license.get(),
+            showAsResourcePack = manifest.showAsResourcePack.get(),
+            showAsDataPack = manifest.showAsDataPack.get(),
+            services = manifest.services.get(),
+            issueTrackerURL = manifest.issues.orNull.orEmpty(),
+            mods = allMods.map { it.toModel(manifest.name.get()) },
             features = features,
             dependencies = if (dependencies.isEmpty()) emptyMap() else mapOf(manifest.id to dependencies),
             mixins = manifest.mixinHandler.specs.map { NeoForgeManifest.Mixin(it.config) },
-            accessTransformers = manifest.accessTransformers.map { NeoForgeManifest.AccessTransformer(it) }
+            accessTransformers = manifest.accessTransformers.get().map { NeoForgeManifest.AccessTransformer(it) }
         )
     }
 

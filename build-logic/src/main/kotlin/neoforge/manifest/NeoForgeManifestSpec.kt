@@ -4,30 +4,43 @@ import manifest.ModManifestSpec
 import manifest.mixin.MixinHandler
 import model.ModData
 import neoforge.manifest.mod.NeoForgeModHandler
+import org.gradle.api.provider.ListProperty
+import org.gradle.api.provider.Property
+import org.gradle.api.provider.Provider
+import org.gradle.kotlin.dsl.newInstance
 import javax.inject.Inject
 
 abstract class NeoForgeManifestSpec @Inject constructor(modData: ModData) : ModManifestSpec(modData) {
-    var loaderVersion: String = ">=1"
-    var logoBlur: Boolean = false
-    var updateJsonUrl: String? = null
-    var credits: String? = null
-    var enumExtensions: String? = null
-    var featureFlags: String? = null
-    var showAsResourcePack: Boolean = false
-    var showAsDataPack: Boolean = false
-    var services: List<String> = emptyList()
-    var accessTransformers: List<String> = emptyList()
+    abstract val loaderVersion: Property<String>
+    abstract val showAsResourcePack: Property<Boolean>
+    abstract val showAsDataPack: Property<Boolean>
 
-    internal val modHandler = NeoForgeModHandler(this)
+    internal abstract val services: ListProperty<String>
+    internal abstract val accessTransformers: ListProperty<String>
+
+    internal val modHandler = objects.newInstance<NeoForgeModHandler>(this)
     internal val mixinHandler = MixinHandler()
 
-    override fun provides(vararg ids: String) = modHandler.provide(*ids)
+    init {
+        loaderVersion.convention(">=1").finalizeValueOnRead()
+        showAsResourcePack.convention(false).finalizeValueOnRead()
+        showAsDataPack.convention(false).finalizeValueOnRead()
 
-    fun mods(configure: NeoForgeModHandler.() -> Unit) {
-        modHandler.configure()
+        services.finalizeValueOnRead()
+        accessTransformers.finalizeValueOnRead()
     }
 
-    fun mixins(configure: MixinHandler.() -> Unit) {
-        mixinHandler.configure()
-    }
+    fun service(name: Provider<String>) { services.add(name) }
+    fun services(vararg names: String) { services.addAll(*names) }
+    fun services(names: Iterable<String>) { services.addAll(names) }
+    fun services(names: Provider<out Iterable<String>>) { services.addAll(names) }
+
+    fun accessTransformer(path: Provider<String>) { accessTransformers.add(path) }
+    fun accessTransformers(vararg paths: String) { accessTransformers.addAll(*paths) }
+    fun accessTransformers(paths: Iterable<String>) { accessTransformers.addAll(paths) }
+    fun accessTransformers(paths: Provider<out Iterable<String>>) { accessTransformers.addAll(paths) }
+
+    fun mods(configure: NeoForgeModHandler.() -> Unit) { modHandler.configure() }
+
+    fun mixins(configure: MixinHandler.() -> Unit) { mixinHandler.configure() }
 }

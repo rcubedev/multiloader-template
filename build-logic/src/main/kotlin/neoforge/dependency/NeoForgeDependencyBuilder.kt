@@ -5,7 +5,7 @@ import model.dependency.DependencyType
 import model.Side
 import version.VersionRange
 
-class NeoForgeDependencyBuilder(private val id: String, private val range: VersionRange) : DependencyBuilder<NeoForgeDependencySpec> {
+class NeoForgeDependencyBuilder internal constructor(private val id: String, private val range: VersionRange) : DependencyBuilder<NeoForgeDependencySpec> {
     override var type: DependencyType = DependencyType.REQUIRED
     override var reason: String = ""
     var side: Side = Side.BOTH

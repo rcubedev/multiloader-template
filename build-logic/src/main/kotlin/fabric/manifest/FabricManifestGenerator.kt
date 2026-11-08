@@ -7,7 +7,7 @@ import manifest.ManifestGenerator
 import manifest.registered.RegisteredManifest
 import model.Side
 import model.dependency.DependencyType
-import org.gradle.kotlin.dsl.*
+import org.gradle.kotlin.dsl.register
 import task.WriteTextFileTask
 
 object FabricManifestGenerator : ManifestGenerator<FabricPlatformSpec> {
@@ -37,31 +37,31 @@ object FabricManifestGenerator : ManifestGenerator<FabricPlatformSpec> {
             .associate { it.id to it.range.toSemVer() }
 
         val contact = buildMap {
-            manifest.homepage?.let { put("homepage", it) }
-            manifest.sources?.let { put("sources", it) }
-            manifest.issues?.let { put("issues", it) }
+            manifest.homepage.orNull?.let { put("homepage", it) }
+            manifest.sources.orNull?.let { put("sources", it) }
+            manifest.issues.orNull?.let { put("issues", it) }
             putAll(manifest.contactHandler.entries)
         }
 
         return FabricManifest(
             id = manifest.id,
-            version = manifest.version,
-            name = manifest.name,
-            description = manifest.description,
-            license = manifest.license,
-            icon = manifest.icon.orEmpty(),
-            environment = manifest.environment,
+            version = manifest.version.get(),
+            name = manifest.name.get(),
+            description = manifest.description.get(),
+            license = manifest.license.get(),
+            icon = manifest.icon.orNull.orEmpty(),
+            environment = manifest.environment.get(),
             entrypoints = manifest.entrypointHandler.specs
                 .groupBy({ it.type }, { FabricManifest.Entrypoint(it.value, it.adapter) }),
             mixins = manifest.mixinHandler.specs.map {
                 FabricManifest.Mixin(it.config, (it as? FabricMixinSpec)?.environment ?: Side.BOTH)
             },
-            accessWidener = manifest.accessWidener.orEmpty(),
-            authors = manifest.authors,
-            contributors = manifest.contributors,
+            accessWidener = manifest.accessWidener.orNull.orEmpty(),
+            authors = manifest.authors.get(),
+            contributors = manifest.contributors.get(),
             contact = contact,
-            provides = manifest.provides,
-            depends = ranges(DependencyType.REQUIRED) + (manifest.javaRange?.let { mapOf(JAVA to it.toSemVer()) } ?: emptyMap()),
+            provides = manifest.provides.get(),
+            depends = ranges(DependencyType.REQUIRED) + (manifest.javaRange.orNull?.let { mapOf(JAVA to it.toSemVer()) } ?: emptyMap()),
             recommends = ranges(DependencyType.OPTIONAL),
             suggests = ranges(DependencyType.SUGGESTED),
             breaks = ranges(DependencyType.INCOMPATIBLE),
