@@ -5,6 +5,7 @@ import fabric.manifest.entrypoint.EntrypointHandler
 import fabric.manifest.mixin.FabricMixinHandler
 import manifest.ModManifestSpec
 import model.ModData
+import org.gradle.api.Action
 import org.gradle.api.provider.Property
 import javax.inject.Inject
 
@@ -19,9 +20,9 @@ abstract class FabricManifestSpec @Inject constructor(modData: ModData) : ModMan
         accessWidener.finalizeValueOnRead()
     }
 
-    fun mixins(configure: FabricMixinHandler.() -> Unit) { mixinHandler.configure() }
+    fun mixins(configure: Action<in FabricMixinHandler>) { configure.execute(mixinHandler) }
 
-    fun entrypoints(configure: EntrypointHandler.() -> Unit) { entrypointHandler.configure() }
+    fun entrypoints(configure: Action<in EntrypointHandler>) { configure.execute(entrypointHandler) }
 
-    fun contacts(configure: ContactHandler.() -> Unit) { contactHandler.configure() }
+    fun contacts(configure: Action<in ContactHandler>) { configure.execute(contactHandler) }
 }

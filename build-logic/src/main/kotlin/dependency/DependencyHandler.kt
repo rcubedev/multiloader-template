@@ -3,6 +3,7 @@ package dependency
 import manifest.ManifestDsl
 import model.dependency.DependencyType
 import model.version.VersionEntry
+import org.gradle.api.Action
 import org.gradle.api.model.ObjectFactory
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.ProviderFactory
@@ -29,20 +30,20 @@ abstract class DependencyHandler<B : DependencyBuilder<*>> @Inject internal cons
         curseforge.set(versionEntry.curseforge)
     }
 
-    fun required(versionEntry: VersionEntry, configure: B.() -> Unit = {}) = add(builder(versionEntry, DependencyType.REQUIRED), configure)
-    fun optional(versionEntry: VersionEntry, configure: B.() -> Unit = {}) = add(builder(versionEntry, DependencyType.OPTIONAL), configure)
-    fun suggested(versionEntry: VersionEntry, configure: B.() -> Unit = {}) = add(builder(versionEntry, DependencyType.SUGGESTED), configure)
-    fun discouraged(versionEntry: VersionEntry, configure: B.() -> Unit = {}) = add(builder(versionEntry, DependencyType.DISCOURAGED), configure)
-    fun incompatible(versionEntry: VersionEntry, configure: B.() -> Unit = {}) = add(builder(versionEntry, DependencyType.INCOMPATIBLE), configure)
+    fun required(versionEntry: VersionEntry, configure: Action<in B> = Action {}) = add(builder(versionEntry, DependencyType.REQUIRED), configure)
+    fun optional(versionEntry: VersionEntry, configure: Action<in B> = Action {}) = add(builder(versionEntry, DependencyType.OPTIONAL), configure)
+    fun suggested(versionEntry: VersionEntry, configure: Action<in B> = Action {}) = add(builder(versionEntry, DependencyType.SUGGESTED), configure)
+    fun discouraged(versionEntry: VersionEntry, configure: Action<in B> = Action {}) = add(builder(versionEntry, DependencyType.DISCOURAGED), configure)
+    fun incompatible(versionEntry: VersionEntry, configure: Action<in B> = Action {}) = add(builder(versionEntry, DependencyType.INCOMPATIBLE), configure)
 
-    fun required(id: String, range: VersionRange, configure: B.() -> Unit = {}) = add(builder(id, range, DependencyType.REQUIRED), configure)
-    fun optional(id: String, range: VersionRange, configure: B.() -> Unit = {}) = add(builder(id, range, DependencyType.OPTIONAL), configure)
-    fun suggested(id: String, range: VersionRange, configure: B.() -> Unit = {}) = add(builder(id, range, DependencyType.SUGGESTED), configure)
-    fun discouraged(id: String, range: VersionRange, configure: B.() -> Unit = {}) = add(builder(id, range, DependencyType.DISCOURAGED), configure)
-    fun incompatible(id: String, range: VersionRange, configure: B.() -> Unit = {}) = add(builder(id, range, DependencyType.INCOMPATIBLE), configure)
+    fun required(id: String, range: VersionRange, configure: Action<in B> = Action {}) = add(builder(id, range, DependencyType.REQUIRED), configure)
+    fun optional(id: String, range: VersionRange, configure: Action<in B> = Action {}) = add(builder(id, range, DependencyType.OPTIONAL), configure)
+    fun suggested(id: String, range: VersionRange, configure: Action<in B> = Action {}) = add(builder(id, range, DependencyType.SUGGESTED), configure)
+    fun discouraged(id: String, range: VersionRange, configure: Action<in B> = Action {}) = add(builder(id, range, DependencyType.DISCOURAGED), configure)
+    fun incompatible(id: String, range: VersionRange, configure: Action<in B> = Action {}) = add(builder(id, range, DependencyType.INCOMPATIBLE), configure)
 
-    protected fun add(builder: B, configure: B.() -> Unit = {}) {
-        builder.configure()
+    protected fun add(builder: B, configure: Action<in B> = Action {}) {
+        configure.execute(builder)
         specs.add(providers.provider { builder.build() })
     }
 }

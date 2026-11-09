@@ -3,6 +3,7 @@ package neoforge.platform
 import model.ModData
 import neoforge.manifest.NeoForgeManifestSpec
 import neoforge.dependency.NeoForgeDependencyHandler
+import org.gradle.api.Action
 import org.gradle.api.tasks.TaskContainer
 import org.gradle.kotlin.dsl.newInstance
 import platform.PlatformSpec
@@ -12,11 +13,11 @@ abstract class NeoForgePlatformSpec @Inject constructor(modData: ModData, tasks:
     override val manifestSpec = objects.newInstance<NeoForgeManifestSpec>(modData)
     override val dependencyHandler = objects.newInstance<NeoForgeDependencyHandler>()
 
-    fun manifest(configure: NeoForgeManifestSpec.() -> Unit) {
-        manifestSpec.configure()
+    fun manifest(configure: Action<in NeoForgeManifestSpec>) {
+        configure.execute(manifestSpec)
     }
 
-    fun dependencies(configure: NeoForgeDependencyHandler.() -> Unit) {
-        dependencyHandler.configure()
+    fun dependencies(configure: Action<in NeoForgeDependencyHandler>) {
+        configure.execute(dependencyHandler)
     }
 }

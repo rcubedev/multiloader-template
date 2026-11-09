@@ -1,6 +1,7 @@
 package version
 
 import dev.kikugie.semver.data.SemanticVersion
+import org.gradle.api.Action
 
 interface VersionRangeBuilder {
 
@@ -23,16 +24,15 @@ interface VersionRangeBuilder {
     fun below(version: String): VersionRangeBuilder
 
     // ||
-    fun or(block: VersionRangeBuilder.() -> Unit): VersionRangeBuilder
+    fun or(block: Action<in VersionRangeBuilder>): VersionRangeBuilder
 
     fun build(): VersionRange
 
     companion object {
         fun create(): VersionRangeBuilder = VersionRangeBuilderImpl()
 
-        inline fun build(block: VersionRangeBuilder.() -> Unit): VersionRange {
-            return create().apply(block).build()
-        }
+        fun build(block: Action<in VersionRangeBuilder>): VersionRange =
+            create().apply { block.execute(this) }.build()
     }
 }
 
@@ -57,9 +57,9 @@ internal class VersionRangeBuilderImpl : VersionRangeBuilder {
 
     override fun below(version: String): VersionRangeBuilder = add(VersionRangeBase.Less(parse(version)))
 
-    override fun or(block: VersionRangeBuilder.() -> Unit): VersionRangeBuilder {
+    override fun or(block: Action<in VersionRangeBuilder>): VersionRangeBuilder {
         val alternative = VersionRangeBuilderImpl()
-        alternative.block()
+        block.execute(alternative)
 
         require(alternative.groups.all { it.isNotEmpty() }) {
             "OR groups must contain at least one constraint"

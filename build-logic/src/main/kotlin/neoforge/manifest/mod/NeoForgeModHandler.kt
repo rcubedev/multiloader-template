@@ -3,6 +3,7 @@ package neoforge.manifest.mod
 import neoforge.manifest.NeoForgeManifestSpec
 import neoforge.manifest.mod.main.MainModBuilder
 import neoforge.manifest.mod.standalone.StandaloneModBuilder
+import org.gradle.api.Action
 import org.gradle.api.GradleException
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.Provider
@@ -25,12 +26,13 @@ abstract class NeoForgeModHandler @Inject constructor(private val spec: NeoForge
         entries.finalizeValueOnRead()
     }
 
-    fun main(configure: NeoForgeModBuilder.() -> Unit) {
-        mainMod.configure()
+    fun main(configure: Action<in NeoForgeModBuilder>) {
+        configure.execute(mainMod)
     }
 
-    fun mod(id: String, version: String, configure: NeoForgeModBuilder.() -> Unit = {}) {
-        val builder = newBuilder(id, version).apply(configure)
+    fun mod(id: String, version: String, configure: Action<in NeoForgeModBuilder> = Action {}) {
+        val builder = newBuilder(id, version)
+        configure.execute(builder)
         entries.add(spec.providers.provider { builder.build() })
     }
 

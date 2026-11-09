@@ -4,6 +4,7 @@ import manifest.ModManifestSpec
 import manifest.mixin.MixinHandler
 import model.ModData
 import neoforge.manifest.mod.NeoForgeModHandler
+import org.gradle.api.Action
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.provider.Provider
@@ -40,7 +41,7 @@ abstract class NeoForgeManifestSpec @Inject constructor(modData: ModData) : ModM
     fun accessTransformers(paths: Iterable<String>) { accessTransformers.addAll(paths) }
     fun accessTransformers(paths: Provider<out Iterable<String>>) { accessTransformers.addAll(paths) }
 
-    fun mods(configure: NeoForgeModHandler.() -> Unit) { modHandler.configure() }
+    fun mods(configure: Action<in NeoForgeModHandler>) { configure.execute(modHandler) }
 
-    fun mixins(configure: MixinHandler.() -> Unit) { mixinHandler.configure() }
+    fun mixins(configure: Action<in MixinHandler>) { configure.execute(mixinHandler) }
 }
