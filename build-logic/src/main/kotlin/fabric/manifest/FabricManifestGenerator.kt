@@ -1,12 +1,12 @@
 package fabric.manifest
 
+import dependency.Dependency
 import fabric.manifest.mixin.FabricMixinSpec
 import fabric.platform.FabricPlatformSpec
 import kotlinx.serialization.json.Json
 import manifest.ManifestGenerator
 import manifest.registered.RegisteredManifest
 import model.Side
-import model.dependency.DependencyType
 import org.gradle.kotlin.dsl.register
 import task.WriteTextFileTask
 
@@ -31,10 +31,9 @@ object FabricManifestGenerator : ManifestGenerator<FabricPlatformSpec> {
         val manifest = spec.manifestSpec
         manifest.validate()
 
-        val dependencies = spec.dependencyHandler.specs.get()
-        fun ranges(type: DependencyType) = dependencies
-            .filter { it.type == type }
-            .associate { it.id to it.range.toSemVer() }
+        val handler = spec.dependencyHandler
+        fun ranges(dependencies: Iterable<Dependency>) =
+            dependencies.associate { it.name to it.range.get().toSemVer() }
 
         val contact = buildMap {
             manifest.homepage.orNull?.let { put("homepage", it) }
@@ -61,11 +60,11 @@ object FabricManifestGenerator : ManifestGenerator<FabricPlatformSpec> {
             contributors = manifest.contributors.get(),
             contact = contact,
             provides = manifest.provides.get(),
-            depends = ranges(DependencyType.REQUIRED) + (manifest.javaRange.orNull?.let { mapOf(JAVA to it.toSemVer()) } ?: emptyMap()),
-            recommends = ranges(DependencyType.OPTIONAL),
-            suggests = ranges(DependencyType.SUGGESTED),
-            breaks = ranges(DependencyType.INCOMPATIBLE),
-            conflicts = ranges(DependencyType.DISCOURAGED)
+            depends = ranges(handler.required) + (manifest.javaRange.orNull?.let { mapOf(JAVA to it.toSemVer()) } ?: emptyMap()),
+            recommends = ranges(handler.optional),
+            suggests = ranges(handler.suggested),
+            breaks = ranges(handler.incompatible),
+            conflicts = ranges(handler.discouraged)
         )
     }
 }

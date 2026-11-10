@@ -4,9 +4,8 @@ import dev.eav.tomlkt.Toml
 import kotlinx.serialization.encodeToString
 import manifest.ManifestGenerator
 import manifest.registered.RegisteredManifest
-import model.Side
 import model.dependency.DependencyType
-import neoforge.dependency.NeoForgeDependencySpec
+import neoforge.dependency.NeoForgeDependency
 import neoforge.manifest.mod.NeoForgeModSpec
 import neoforge.platform.NeoForgePlatformSpec
 import org.gradle.kotlin.dsl.register
@@ -32,15 +31,12 @@ object NeoForgeManifestGenerator : ManifestGenerator<NeoForgePlatformSpec> {
     private fun build(spec: NeoForgePlatformSpec): NeoForgeManifest {
         val manifest = spec.manifestSpec
         manifest.validate()
-        val dependencies = spec.dependencyHandler.specs.get().map {
-            NeoForgeManifest.Dependency(
-                modId = it.id,
-                type = it.type.toNeoForge(),
-                reason = it.reason,
-                versionRange = it.range.toMaven(),
-                side = (it as? NeoForgeDependencySpec)?.side ?: Side.BOTH
-            )
-        }
+        val handler = spec.dependencyHandler
+        val dependencies = handler.required.toModel(DependencyType.REQUIRED) +
+                handler.optional.toModel(DependencyType.OPTIONAL) +
+                handler.suggested.toModel(DependencyType.SUGGESTED) +
+                handler.discouraged.toModel(DependencyType.DISCOURAGED) +
+                handler.incompatible.toModel(DependencyType.INCOMPATIBLE)
 
         val allMods = manifest.modHandler.specs.get()
         val features = allMods
@@ -59,6 +55,16 @@ object NeoForgeManifestGenerator : ManifestGenerator<NeoForgePlatformSpec> {
             dependencies = if (dependencies.isEmpty()) emptyMap() else mapOf(manifest.id to dependencies),
             mixins = manifest.mixinHandler.specs.map { NeoForgeManifest.Mixin(it.config) },
             accessTransformers = manifest.accessTransformers.get().map { NeoForgeManifest.AccessTransformer(it) }
+        )
+    }
+
+    private fun Iterable<NeoForgeDependency>.toModel(type: DependencyType) = map {
+        NeoForgeManifest.Dependency(
+            modId = it.name,
+            type = type.toNeoForge(),
+            reason = it.reason.get(),
+            versionRange = it.range.get().toMaven(),
+            side = it.side.get()
         )
     }
 
