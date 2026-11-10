@@ -6,8 +6,10 @@ import manifest.ManifestGenerator
 import manifest.registered.RegisteredManifest
 import model.dependency.DependencyType
 import neoforge.dependency.NeoForgeDependency
-import neoforge.manifest.mod.NeoForgeModSpec
+import neoforge.manifest.mod.NeoForgeMod
+import neoforge.manifest.mod.creditsOf
 import neoforge.platform.NeoForgePlatformSpec
+import org.gradle.api.GradleException
 import org.gradle.kotlin.dsl.register
 import task.WriteTextFileTask
 
@@ -30,16 +32,22 @@ object NeoForgeManifestGenerator : ManifestGenerator<NeoForgePlatformSpec> {
     private fun build(spec: NeoForgePlatformSpec): NeoForgeManifest {
         val manifest = spec.manifestSpec
         manifest.validate()
-        val handler = spec.dependencyHandler
-        val dependencies = handler.required.toModel(DependencyType.REQUIRED) +
-                handler.optional.toModel(DependencyType.OPTIONAL) +
-                handler.suggested.toModel(DependencyType.SUGGESTED) +
-                handler.discouraged.toModel(DependencyType.DISCOURAGED) +
-                handler.incompatible.toModel(DependencyType.INCOMPATIBLE)
+        val depHandler = spec.dependencyHandler
+        val dependencies = depHandler.required.toModel(DependencyType.REQUIRED) +
+                depHandler.optional.toModel(DependencyType.OPTIONAL) +
+                depHandler.suggested.toModel(DependencyType.SUGGESTED) +
+                depHandler.discouraged.toModel(DependencyType.DISCOURAGED) +
+                depHandler.incompatible.toModel(DependencyType.INCOMPATIBLE)
 
-        val allMods = manifest.modHandler.specs.get()
+        val modHandler = manifest.modHandler
+        val mainName = manifest.name.get()
+        val allMods = listOf(modHandler.main) + modHandler.mods + modHandler.provided.get()
+
+        val duplicates = allMods.groupingBy { it.id }.eachCount().filterValues { it > 1 }.keys
+        if (duplicates.isNotEmpty()) throw GradleException("Duplicate mod ids: ${duplicates.joinToString(", ")}")
+
         val features = allMods
-            .mapNotNull { mod -> mod.javaRange?.let { mod.id to NeoForgeManifest.Features(it.toMaven()) } }
+            .mapNotNull { mod -> mod.javaRange.orNull?.let { mod.id to NeoForgeManifest.Features(it.toMaven()) } }
             .toMap()
 
         return NeoForgeManifest(
@@ -49,7 +57,7 @@ object NeoForgeManifestGenerator : ManifestGenerator<NeoForgePlatformSpec> {
             showAsDataPack = manifest.showAsDataPack.get(),
             services = manifest.services.get(),
             issueTrackerURL = manifest.issues.orNull.orEmpty(),
-            mods = allMods.map { it.toModel(manifest.name.get()) },
+            mods = allMods.map { it.toModel(mainName) },
             features = features,
             dependencies = if (dependencies.isEmpty()) emptyMap() else mapOf(manifest.id to dependencies),
             mixins = manifest.mixinHandler.mixins.map { NeoForgeManifest.Mixin(it.name) },
@@ -67,21 +75,21 @@ object NeoForgeManifestGenerator : ManifestGenerator<NeoForgePlatformSpec> {
         )
     }
 
-    private fun NeoForgeModSpec.toModel(mainName: String) = NeoForgeManifest.Mod(
+    private fun NeoForgeMod.toModel(mainName: String) = NeoForgeManifest.Mod(
         modId = id,
-        namespace = namespace,
-        version = version,
-        displayName = displayName,
-        description = description ?: "Provided by '$mainName'",
-        logoFile = logoFile.orEmpty(),
-        logoBlur = logoBlur,
-        updateJsonURL = updateJsonUrl.orEmpty(),
-        modURL = modUrl.orEmpty(),
-        displayURL = displayUrl.orEmpty(),
-        credits = credits.orEmpty(),
-        authors = authors,
-        enumExtensions = enumExtensions.orEmpty(),
-        featureFlags = featureFlags.orEmpty()
+        namespace = namespace.get(),
+        version = version.get(),
+        displayName = displayName.get(),
+        description = description.orNull ?: "Provided by '$mainName'",
+        logoFile = logoFile.orNull.orEmpty(),
+        logoBlur = logoBlur.get(),
+        updateJsonURL = updateJsonUrl.orNull.orEmpty(),
+        modURL = modUrl.orNull.orEmpty(),
+        displayURL = displayUrl.orNull.orEmpty(),
+        credits = creditsOf(credits.orNull, contributors.get()),
+        authors = authors.get().joinToString(", ").ifEmpty { "Unknown" },
+        enumExtensions = enumExtensions.orNull.orEmpty(),
+        featureFlags = featureFlags.orNull.orEmpty()
     )
 
     private fun DependencyType.toNeoForge(): String = when (this) {
