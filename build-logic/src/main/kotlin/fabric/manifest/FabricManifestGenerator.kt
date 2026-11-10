@@ -48,8 +48,9 @@ object FabricManifestGenerator : ManifestGenerator<FabricPlatformSpec> {
             license = manifest.license.get(),
             icon = manifest.icon.orNull.orEmpty(),
             environment = manifest.environment.get(),
-            entrypoints = manifest.entrypointHandler.specs
-                .groupBy({ it.type }, { FabricManifest.Entrypoint(it.value, it.adapter) }),
+            entrypoints = manifest.entrypointHandler.groups
+                .associate { group -> group.name to group.entrypoints.map { FabricManifest.Entrypoint(it.name, it.adapter.orNull) } }
+                .filterValues { it.isNotEmpty() },
             mixins = manifest.mixinHandler.mixins.map { FabricManifest.Mixin(it.name, it.environment.get()) },
             accessWidener = manifest.accessWidener.orNull.orEmpty(),
             authors = manifest.authors.get(),
