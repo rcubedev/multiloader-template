@@ -15,7 +15,7 @@ abstract class FabricManifestSpec @Inject constructor(modData: ModData) : ModMan
 
     internal val mixinHandler = objects.newInstance<FabricMixinHandler>()
     internal val entrypointHandler = objects.newInstance<EntrypointHandler>()
-    internal val contactHandler = ContactHandler()
+    internal val contactHandler = objects.newInstance<ContactHandler>()
 
     init {
         accessWidener.finalizeValueOnRead()

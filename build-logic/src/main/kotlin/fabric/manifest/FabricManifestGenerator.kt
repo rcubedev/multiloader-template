@@ -37,7 +37,7 @@ object FabricManifestGenerator : ManifestGenerator<FabricPlatformSpec> {
             manifest.homepage.orNull?.let { put("homepage", it) }
             manifest.sources.orNull?.let { put("sources", it) }
             manifest.issues.orNull?.let { put("issues", it) }
-            putAll(manifest.contactHandler.entries)
+            manifest.contactHandler.contacts.forEach { put(it.name, it.value.get()) }
         }
 
         return FabricManifest(
