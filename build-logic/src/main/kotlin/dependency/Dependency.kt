@@ -12,16 +12,18 @@ import javax.inject.Inject
 @ManifestDsl
 abstract class Dependency @Inject constructor() : Named {
     abstract val reason: Property<String>
+    abstract val embedded: Property<Boolean>
     abstract val modrinth: Property<String>
     abstract val curseforge: Property<String>
 
     internal abstract val range: Property<VersionRange>
 
     init {
-        range.convention(VersionRange.ANY).finalizeValueOnRead()
         reason.convention("").finalizeValueOnRead()
+        embedded.convention(false).finalizeValueOnRead()
         modrinth.finalizeValueOnRead()
         curseforge.finalizeValueOnRead()
+        range.convention(VersionRange.ANY).finalizeValueOnRead()
     }
 
     fun slug(name: String) {
