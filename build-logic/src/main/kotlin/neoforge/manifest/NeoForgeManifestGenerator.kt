@@ -10,7 +10,6 @@ import neoforge.manifest.mod.NeoForgeModSpec
 import neoforge.platform.NeoForgePlatformSpec
 import org.gradle.kotlin.dsl.register
 import task.WriteTextFileTask
-import version.VersionRangeParser
 
 object NeoForgeManifestGenerator : ManifestGenerator<NeoForgePlatformSpec> {
     private val toml = Toml {}
@@ -44,7 +43,7 @@ object NeoForgeManifestGenerator : ManifestGenerator<NeoForgePlatformSpec> {
             .toMap()
 
         return NeoForgeManifest(
-            loaderVersion = VersionRangeParser.parse(manifest.loaderVersion.get()).toMaven(),
+            loaderVersion = manifest.loaderRange.get().toMaven(),
             license = manifest.license.get(),
             showAsResourcePack = manifest.showAsResourcePack.get(),
             showAsDataPack = manifest.showAsDataPack.get(),

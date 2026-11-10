@@ -10,6 +10,7 @@ import org.gradle.api.provider.Property
 import org.gradle.api.provider.Provider
 import org.gradle.api.provider.ProviderFactory
 import version.VersionRange
+import version.VersionRangeParser
 import javax.inject.Inject
 
 @ManifestDsl
@@ -55,23 +56,25 @@ abstract class ModManifestSpec(modData: ModData) {
         provides.finalizeValueOnRead()
     }
 
-    fun java(versionEntry: VersionEntry) { java(versionEntry.requiredRange) }
-    fun java(range: VersionRange) { javaRange.set(range) }
+    fun java(range: Provider<VersionRange>) = javaRange.set(range)
+    fun java(range: String) = java(VersionRangeParser.parse(range))
+    fun java(range: VersionRange) = javaRange.set(range)
+    fun java(versionEntry: VersionEntry) = java(versionEntry.requiredRange)
 
-    fun author(name: Provider<String>) { authors.add(name) }
-    fun authors(vararg names: String) { authors.addAll(*names) }
-    fun authors(names: Iterable<String>) { authors.addAll(names) }
-    fun authors(names: Provider<out Iterable<String>>) { authors.addAll(names) }
+    fun author(name: Provider<String>) = authors.add(name)
+    fun authors(vararg names: String) = authors.addAll(*names)
+    fun authors(names: Iterable<String>) = authors.addAll(names)
+    fun authors(names: Provider<out Iterable<String>>) = authors.addAll(names)
 
-    fun contributor(name: Provider<String>) { contributors.add(name) }
-    fun contributors(vararg names: String) { contributors.addAll(*names) }
-    fun contributors(names: Iterable<String>) { contributors.addAll(names) }
-    fun contributors(names: Provider<out Iterable<String>>) { contributors.addAll(names) }
+    fun contributor(name: Provider<String>) = contributors.add(name)
+    fun contributors(vararg names: String) = contributors.addAll(*names)
+    fun contributors(names: Iterable<String>) = contributors.addAll(names)
+    fun contributors(names: Provider<out Iterable<String>>) = contributors.addAll(names)
 
-    fun provide(id: Provider<String>) { provides.add(id) }
-    fun provides(vararg ids: String) { provides.addAll(*ids) }
-    fun provides(ids: Iterable<String>) { provides.addAll(ids) }
-    fun provides(ids: Provider<out Iterable<String>>) { provides.addAll(ids) }
+    fun provide(id: Provider<String>) = provides.add(id)
+    fun provides(vararg ids: String) = provides.addAll(*ids)
+    fun provides(ids: Iterable<String>) = provides.addAll(ids)
+    fun provides(ids: Provider<out Iterable<String>>) = provides.addAll(ids)
 
     internal fun validate() {
         if (authors.get().isEmpty()) {
