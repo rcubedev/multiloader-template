@@ -1,12 +1,10 @@
 package fabric.manifest
 
 import dependency.Dependency
-import fabric.manifest.mixin.FabricMixinSpec
 import fabric.platform.FabricPlatformSpec
 import kotlinx.serialization.json.Json
 import manifest.ManifestGenerator
 import manifest.registered.RegisteredManifest
-import model.Side
 import org.gradle.kotlin.dsl.register
 import task.WriteTextFileTask
 
@@ -52,9 +50,7 @@ object FabricManifestGenerator : ManifestGenerator<FabricPlatformSpec> {
             environment = manifest.environment.get(),
             entrypoints = manifest.entrypointHandler.specs
                 .groupBy({ it.type }, { FabricManifest.Entrypoint(it.value, it.adapter) }),
-            mixins = manifest.mixinHandler.specs.map {
-                FabricManifest.Mixin(it.config, (it as? FabricMixinSpec)?.environment ?: Side.BOTH)
-            },
+            mixins = manifest.mixinHandler.mixins.map { FabricManifest.Mixin(it.name, it.environment.get()) },
             accessWidener = manifest.accessWidener.orNull.orEmpty(),
             authors = manifest.authors.get(),
             contributors = manifest.contributors.get(),
@@ -68,29 +64,3 @@ object FabricManifestGenerator : ManifestGenerator<FabricPlatformSpec> {
         )
     }
 }
-
-/*tasks.register<FabricModJsonV1Task>("generateModManifest") {
-    outputFile.set(outputDir.map { it.file("fabric.mod.json") })
-    json {
-        modId = modData.id
-        version = modData.version
-        name = modData.name
-        description = modData.description
-        licenses = listOf(modData.license)
-        environment = modData.environment.toFabric()
-        modData.authors.forEach { author(it) }
-        modData.contributors.forEach { contributor(it) }
-        contactInformation.set(mapOf(
-            "sources" to modData.github,
-            "issues" to modData.issues
-        ))
-        modData.dependencies.explicit.entries.forEach { (mod, dependency) ->
-            depends(mod, dependency.range.toSemVer().value)
-        }
-    }
-}*/
-/*private fun Side.toFabric(): String = when(this) {
-    Side.BOTH -> "*"
-    Side.CLIENT -> "client"
-    Side.SERVER -> "server"
-}*/

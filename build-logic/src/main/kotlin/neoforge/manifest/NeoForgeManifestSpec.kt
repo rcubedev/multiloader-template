@@ -1,8 +1,8 @@
 package neoforge.manifest
 
 import manifest.ModManifestSpec
-import manifest.mixin.MixinHandler
 import model.ModData
+import neoforge.manifest.mixin.NeoForgeMixinHandler
 import neoforge.manifest.mod.NeoForgeModHandler
 import org.gradle.api.Action
 import org.gradle.api.provider.ListProperty
@@ -20,7 +20,7 @@ abstract class NeoForgeManifestSpec @Inject constructor(modData: ModData) : ModM
     internal abstract val accessTransformers: ListProperty<String>
 
     internal val modHandler = objects.newInstance<NeoForgeModHandler>(this)
-    internal val mixinHandler = MixinHandler()
+    internal val mixinHandler = objects.newInstance<NeoForgeMixinHandler>()
 
     init {
         loaderVersion.convention(">=1").finalizeValueOnRead()
@@ -43,5 +43,5 @@ abstract class NeoForgeManifestSpec @Inject constructor(modData: ModData) : ModM
 
     fun mods(configure: Action<in NeoForgeModHandler>) { configure.execute(modHandler) }
 
-    fun mixins(configure: Action<in MixinHandler>) { configure.execute(mixinHandler) }
+    fun mixins(configure: Action<in NeoForgeMixinHandler>) { configure.execute(mixinHandler) }
 }

@@ -7,12 +7,13 @@ import manifest.ModManifestSpec
 import model.ModData
 import org.gradle.api.Action
 import org.gradle.api.provider.Property
+import org.gradle.kotlin.dsl.newInstance
 import javax.inject.Inject
 
 abstract class FabricManifestSpec @Inject constructor(modData: ModData) : ModManifestSpec(modData) {
     abstract val accessWidener: Property<String>
 
-    internal val mixinHandler = FabricMixinHandler()
+    internal val mixinHandler = objects.newInstance<FabricMixinHandler>()
     internal val entrypointHandler = EntrypointHandler()
     internal val contactHandler = ContactHandler()
 

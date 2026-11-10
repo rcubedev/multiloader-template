@@ -53,7 +53,7 @@ object NeoForgeManifestGenerator : ManifestGenerator<NeoForgePlatformSpec> {
             mods = allMods.map { it.toModel(manifest.name.get()) },
             features = features,
             dependencies = if (dependencies.isEmpty()) emptyMap() else mapOf(manifest.id to dependencies),
-            mixins = manifest.mixinHandler.specs.map { NeoForgeManifest.Mixin(it.config) },
+            mixins = manifest.mixinHandler.mixins.map { NeoForgeManifest.Mixin(it.name) },
             accessTransformers = manifest.accessTransformers.get().map { NeoForgeManifest.AccessTransformer(it) }
         )
     }

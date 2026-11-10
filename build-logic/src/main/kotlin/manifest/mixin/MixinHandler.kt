@@ -1,19 +1,18 @@
 package manifest.mixin
 
 import manifest.ManifestDsl
-import manifest.mixin.basic.BasicMixinSpec
 import org.gradle.api.Action
+import org.gradle.api.NamedDomainObjectContainer
+import org.gradle.api.model.ObjectFactory
+import javax.inject.Inject
 
 @ManifestDsl
-open class MixinHandler internal constructor() {
-    internal val specs = mutableListOf<MixinSpec>()
+abstract class MixinHandler<M : Mixin> internal constructor(type: Class<M>) {
+    @get:Inject
+    protected abstract val objects: ObjectFactory
 
-    fun mixin(config: String) {
-        specs += BasicMixinSpec(config)
-    }
+    val mixins: NamedDomainObjectContainer<M> = objects.domainObjectContainer(type)
 
-    protected fun <B : MixinBuilder<*>> add(builder: B, configure: Action<in B>) {
-        configure.execute(builder)
-        specs += builder.build()
-    }
+    @JvmOverloads
+    fun mixin(config: String, configure: Action<in M> = Action {}) = mixins.register(config, configure)
 }
