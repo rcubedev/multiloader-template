@@ -42,11 +42,15 @@ fletchingTable {
     }
 
     mixins.configure(sourceSets.main) {
-        mixin("${modData.id}.fabric.mixins.json")
+        mixin("${modData.id}.mixins.json")
+        mixin("${modData.id}.fabric.mixins.json", "fabric")
     }
 
     mixins.configure(sourceSets.client) {
-        mixin("${modData.id}.client.fabric.mixins.json") {
+        mixin("${modData.id}.client.mixins.json") {
+            env("CLIENT")
+        }
+        mixin("${modData.id}.client.fabric.mixins.json", "fabric") {
             env("CLIENT")
         }
     }

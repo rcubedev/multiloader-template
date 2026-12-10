@@ -46,10 +46,14 @@ splitSources {
 
 fletchingTable {
     mixins.configure(sourceSets.main) {
-        mixin("${modData.id}.neoforge.mixins.json")
+        mixin("${modData.id}.mixins.json")
+        mixin("${modData.id}.neoforge.mixins.json", "neoforge")
     }
     mixins.configure(sourceSets.client) {
-        mixin("${modData.id}.client.neoforge.mixins.json") {
+        mixin("${modData.id}.client.mixins.json") {
+            env("CLIENT")
+        }
+        mixin("${modData.id}.client.neoforge.mixins.json", "neoforge") {
             env("CLIENT")
         }
     }
