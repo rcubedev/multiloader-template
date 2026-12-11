@@ -68,17 +68,13 @@ abstract class ModModulePlugin : Plugin<Project> {
             val generateTask = "stonecutterGenerate" + taskSuffix(ss)
 
             sourceSets.matching { it.name == ss }.configureEach {
-                val set = this
-                java.sourceDirectories.forEach { dir ->
-                    artifacts.add(sharedJava.name, dir) { builtBy(generateTask) }
+                sharedJava.configure {
+                    outgoing.artifacts(provider { java.srcDirs }) { builtBy(generateTask) }
                 }
                 // pass processed resources instead of unprocessed ones
-                artifacts.add(sharedResources.name, provider { set.output.resourcesDir }) {
-                    builtBy(set.processResourcesTaskName)
+                artifacts.add(sharedResources.name, provider { output.resourcesDir }) {
+                    builtBy(processResourcesTaskName)
                 }
-                /*resources.sourceDirectories.forEach { dir ->
-                    artifacts.add(sharedResources.name, dir) { builtBy(generateTask) }
-                }*/
             }
         }
     }
