@@ -117,7 +117,7 @@ abstract class ModModulePlugin : Plugin<Project> {
                 }*/
             }
 
-            dependencies { add("compileOnly", project(parentProjectPath)) }
+//            dependencies { add("compileOnly", project(parentProjectPath)) }
         }
     }
 
