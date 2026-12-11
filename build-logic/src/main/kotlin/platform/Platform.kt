@@ -4,7 +4,7 @@ import config.ModuleConfig
 import dotenv.DotEnv
 import fabric.manifest.FabricManifestGenerator
 import fabric.platform.FabricPlatformSpec
-import fabric.plugin.LoomCompatProjectExtension
+import fabric.plugin.project.LoomCompatProjectExtension
 import manifest.ManifestGenerator
 import model.ModData
 import neoforge.manifest.NeoForgeManifestGenerator
