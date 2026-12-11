@@ -17,6 +17,8 @@ import platform.registered.RegisteredPlatform
 
 object ModPublisher {
 
+    private const val MODRINTH_STAGING_API = "https://staging-api.modrinth.com/v2"
+
     fun register(project: Project, registered: RegisteredPlatform<*>, modData: ModData) {
         project.pluginManager.apply(MppPlugin::class.java)
 
@@ -37,11 +39,13 @@ object ModPublisher {
             displayName.set("${modData.name} ${modData.version} for ${platform.friendlyName} ${modData.mc}")
 
             modrinth {
+                apiEndpoint.convention(publish.modrinthStaging.filter { it }.map { MODRINTH_STAGING_API })
                 accessToken.set(publish.modrinthToken)
                 projectId.set(publish.modrinthProjectId)
                 minecraftVersions.add(modData.mc)
                 environment.set(modData.environment.toModrinth())
-                dependencies.addAll(spec.providers.provider {
+                dependencies.addAll(publish.modrinthStaging.map { staging ->
+                    if (staging) return@map emptyList()
                     handler.relations().mapNotNull { (dependency, type) ->
                         val slug = dependency.modrinth.orNull ?: return@mapNotNull null
                         objects.newInstance<ModrinthDependency>().apply {
@@ -67,6 +71,10 @@ object ModPublisher {
                         }
                     }.distinctBy { it.slug.get() }
                 })
+            }
+
+            project.tasks.named("publishCurseforge") {
+                onlyIf("Curseforge has no staging server") { !publish.modrinthStaging.get() }
             }
         }
     }

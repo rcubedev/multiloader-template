@@ -22,6 +22,7 @@ abstract class PublishSpec @Inject constructor(modData: ModData, env: DotEnv) {
     @get:Inject
     protected abstract val layout: ProjectLayout
 
+    abstract val modrinthStaging: Property<Boolean>
     abstract val modrinthProjectId: Property<String>
     abstract val modrinthToken: Property<String>
     abstract val curseforgeProjectId: Property<String>
@@ -32,6 +33,7 @@ abstract class PublishSpec @Inject constructor(modData: ModData, env: DotEnv) {
     abstract val dryRun: Property<Boolean>
 
     init {
+        modrinthStaging.convention(env.isTrue("PUB_MODRINTH_STAGING")).finalizeValueOnRead()
         modrinthProjectId.convention(env["PUB_MODRINTH_PROJECT_ID"]).finalizeValueOnRead()
         modrinthToken.convention(env["PUB_MODRINTH_TOKEN"]).finalizeValueOnRead()
         curseforgeProjectId.convention(env["PUB_CURSEFORGE_PROJECT_ID"]).finalizeValueOnRead()
@@ -42,7 +44,7 @@ abstract class PublishSpec @Inject constructor(modData: ModData, env: DotEnv) {
             .read(layout.settingsDirectory.file("CHANGELOG.md"), changelogPlaceholders)
 
         changelog.convention(changelogText).finalizeValueOnRead()
-        releaseType.convention(ReleaseTypes.fromVersion(modData.version)).finalizeValueOnRead()
+        releaseType.convention(ReleaseTypes.provider(modData.version, env)).finalizeValueOnRead()
         dryRun.convention(
             env.isTrue("PUB_MODS_ENABLE").zip(env.isTrue("PUB_DRY_RUN")) { enabled, dry -> !enabled || dry }
         ).finalizeValueOnRead()

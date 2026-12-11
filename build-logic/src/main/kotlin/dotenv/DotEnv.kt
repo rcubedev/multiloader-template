@@ -20,5 +20,7 @@ abstract class DotEnv @Inject constructor(private val file: RegularFile) {
 
     operator fun get(key: String): Provider<String> = provider(key)
 
-    fun isTrue(key: String): Provider<Boolean> = provider(key).map(String::toBoolean).orElse(false)
+    fun boolean(key: String): Provider<Boolean> = provider(key).map(String::toBoolean)
+
+    fun isTrue(key: String): Provider<Boolean> = boolean(key).orElse(false)
 }
