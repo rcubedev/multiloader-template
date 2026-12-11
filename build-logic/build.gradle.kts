@@ -42,5 +42,10 @@ gradlePlugin {
             id = "fabric-loom-compat"
             implementationClass = "fabric.plugin.LoomCompatPlugin"
         }
+
+        register("dotenv") {
+            id = "dotenv"
+            implementationClass = "dotenv.plugin.DotEnvPlugin"
+        }
     }
 }
