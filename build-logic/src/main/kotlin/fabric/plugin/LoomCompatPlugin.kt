@@ -5,7 +5,9 @@ package fabric.plugin
 
 import fabric.plugin.dependency.LoomCompatDependencyExtension
 import fabric.plugin.project.LoomCompatProjectExtension
+import fabric.plugin.project.LoomCompatRootInfo
 import fabric.plugin.settings.LoomCompatSettingsExtension
+import fabric.plugin.variant.LoomCompatVariantSelectorContainer
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.initialization.Settings
@@ -25,6 +27,12 @@ abstract class LoomCompatPlugin : Plugin<ExtensionAware> {
     }
 
     private fun Settings.configureSettings() {
-        extensions.create<LoomCompatSettingsExtension>(EXTENSION_NAME, this)
+        val extension = extensions.create<LoomCompatSettingsExtension>(EXTENSION_NAME, this)
+        val rootDescriptor = rootProject
+        gradle.lifecycle.beforeProject {
+            val container = extensions.create<LoomCompatVariantSelectorContainer>(VARIANT_CONTAINER_NAME)
+            extension.variantContainer.loomVariantSelector.orNull?.let(container.loomVariantSelector::set)
+            extensions.create<LoomCompatRootInfo>(ROOT_INFO_NAME).buildFile.set(rootDescriptor.buildFile.absolutePath)
+        }
     }
 }

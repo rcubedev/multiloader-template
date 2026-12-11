@@ -12,3 +12,6 @@ internal const val UNOBF_PLUGIN_DEFAULT = "net.fabricmc.fabric-loom"
 internal const val REMAP_PLUGIN_DEFAULT = "net.fabricmc.fabric-loom-remap"
 
 internal const val STONECUTTER_PLUGIN = "dev.kikugie.stonecutter"
+
+internal const val VARIANT_CONTAINER_NAME: String = "LoomCompatVariantSelector"
+internal const val ROOT_INFO_NAME: String = "LoomCompatRootInfo"

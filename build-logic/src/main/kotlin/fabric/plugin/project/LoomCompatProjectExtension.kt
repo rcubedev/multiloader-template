@@ -17,7 +17,7 @@ import org.gradle.kotlin.dsl.provideDelegate
 import org.gradle.kotlin.dsl.the
 
 abstract class LoomCompatProjectExtension(private val project: Project) {
-    private val variantContainer: LoomCompatVariantSelectorContainer? = project.gradle.extensions.findByType<LoomCompatVariantSelectorContainer>()
+    private val variantContainer: LoomCompatVariantSelectorContainer? = project.extensions.findByType<LoomCompatVariantSelectorContainer>()
 
     val isUnobfuscated: Boolean = project.isUnobfuscated()
     val modJar: TaskProvider<Jar> by lazy { project.jarTask("jar") }
@@ -68,12 +68,13 @@ abstract class LoomCompatProjectExtension(private val project: Project) {
     }
 
     private fun Project.tryApplyLoom(id: String) {
+        val rootBuildFile = extensions.findByType<LoomCompatRootInfo>()?.buildFile?.orNull
         try {
             plugins.apply(id)
         } catch (_: UnknownPluginException) {
             error("""
                 Plugin dependency for $id is not defined.
-                Make sure you have declared it with 'apply false' in file://${rootProject.buildFile.absolutePath}
+                Make sure you have declared it with 'apply false' in ${rootBuildFile?.let { "file://$it" } ?: "the root project's plugins block."}
             """.trimIndent())
         }
     }
