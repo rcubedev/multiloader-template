@@ -51,3 +51,12 @@ dependencies {
     compileOnly("io.github.llamalad7:mixinextras-common:0.3.5")
     annotationProcessor("io.github.llamalad7:mixinextras-common:0.3.5")
 }
+
+if (!loomx.isUnobfuscated) {
+    tasks.named("remapJar") {
+        enabled = false
+    }
+}
+tasks.named("jar") {
+    enabled = false
+}
