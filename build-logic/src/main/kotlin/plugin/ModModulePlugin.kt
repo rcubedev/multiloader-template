@@ -8,13 +8,16 @@ import org.gradle.api.Project
 import org.gradle.api.plugins.BasePluginExtension
 import org.gradle.api.plugins.JavaLibraryPlugin
 import org.gradle.api.plugins.JavaPluginExtension
+import org.gradle.api.tasks.compile.JavaCompile
 import org.gradle.jvm.toolchain.JavaLanguageVersion
+import org.gradle.jvm.toolchain.JavaToolchainService
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.dependencies
 import org.gradle.kotlin.dsl.getByType
 import org.gradle.kotlin.dsl.maven
 import org.gradle.kotlin.dsl.project
 import org.gradle.kotlin.dsl.repositories
+import org.gradle.kotlin.dsl.withType
 import kotlin.text.uppercase
 
 abstract class ModModulePlugin : Plugin<Project> {
@@ -35,8 +38,16 @@ abstract class ModModulePlugin : Plugin<Project> {
         project.consumeParentSources(config)
     }
 
-    private fun Project.configureJava(modData: ModData) = extensions.configure<JavaPluginExtension> {
-        toolchain.languageVersion.set(JavaLanguageVersion.of(modData.java))
+    private fun Project.configureJava(modData: ModData) {
+        extensions.configure<JavaPluginExtension> {
+            toolchain.languageVersion.set(JavaLanguageVersion.of(modData.java))
+        }
+        val compiler = extensions.getByType<JavaToolchainService>()
+            .compilerFor { languageVersion.set(JavaLanguageVersion.of(COMPILER_JAVA)) }
+        tasks.withType<JavaCompile>().configureEach {
+            javaCompiler.set(compiler)
+            options.release.set(modData.java)
+        }
     }
 
     private fun Project.configureArchives(modData: ModData) =
@@ -127,4 +138,8 @@ abstract class ModModulePlugin : Plugin<Project> {
             ?: setOf("main")
 
     private fun taskSuffix(sourceSet: String) = if (sourceSet == "main") "" else sourceSet.replaceFirstChar { it.uppercase() }
+
+    private companion object {
+        const val COMPILER_JAVA = 25
+    }
 }
