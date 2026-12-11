@@ -2,9 +2,9 @@ package platform.model
 
 import config.ModuleConfig
 
-enum class PlatformType(val module: String) {
-    FABRIC("fabric"),
-    NEOFORGE("neoforge");
+enum class PlatformType(val module: String, val friendlyName: String) {
+    FABRIC("fabric", "Fabric"),
+    NEOFORGE("neoforge", "NeoForge");
 
     companion object {
         private val byId = entries.associateBy { it.module }

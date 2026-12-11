@@ -12,6 +12,7 @@ repositories {
 
 dependencies {
     implementation(libs.kikugie.stonecutter)
+    implementation(libs.modmuss50.modPublishPlugin)
     implementation(libs.serialization.json)
     implementation(libs.serialization.toml)
 }
