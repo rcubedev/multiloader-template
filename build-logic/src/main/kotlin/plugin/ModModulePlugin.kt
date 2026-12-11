@@ -8,6 +8,7 @@ import org.gradle.api.Project
 import org.gradle.api.plugins.BasePluginExtension
 import org.gradle.api.plugins.JavaLibraryPlugin
 import org.gradle.api.plugins.JavaPluginExtension
+import org.gradle.api.tasks.SourceSet
 import org.gradle.api.tasks.compile.JavaCompile
 import org.gradle.jvm.toolchain.JavaLanguageVersion
 import org.gradle.jvm.toolchain.JavaToolchainService
@@ -86,9 +87,17 @@ abstract class ModModulePlugin : Plugin<Project> {
                 artifacts.add(sharedResources.name, provider { output.resourcesDir }) {
                     builtBy(processResourcesTaskName)
                 }
+                publishSharedBuckets(this)
             }
         }
     }
+
+    private fun Project.publishSharedBuckets(set: SourceSet) =
+        sharedBuckets(set).forEach { bucket ->
+            configurations.consumable("shared_$bucket") {
+                extendsFrom(configurations.named(bucket))
+            }
+        }
 
     private fun Project.consumeParentSources(config: ModuleConfig) {
         val sharedSets = resolveSharedSourceSets(config)
@@ -112,6 +121,7 @@ abstract class ModModulePlugin : Plugin<Project> {
                 sourceSets.matching { it.name == ss }.configureEach {
                     java.srcDirs(parentJava)
                     resources.srcDirs(parentResources)
+                    consumeSharedBuckets(this, module, parentProjectPath)
                 }
 
                 /*project.tasks.withType<JavaCompile>().configureEach {
@@ -131,6 +141,16 @@ abstract class ModModulePlugin : Plugin<Project> {
 //            dependencies { add("compileOnly", project(parentProjectPath)) }
         }
     }
+
+    private fun Project.consumeSharedBuckets(set: SourceSet, module: String, parentProjectPath: String) =
+        sharedBuckets(set).forEach { bucket ->
+            val parentDeps = configurations.dependencyScope("${module}Shared_$bucket")
+            dependencies { add(parentDeps.name, project(parentProjectPath, configuration = "shared_$bucket")) }
+            configurations.named(bucket) { extendsFrom(parentDeps) }
+        }
+
+    private fun Project.sharedBuckets(set: SourceSet) =
+        listOf(set.apiConfigurationName, set.compileOnlyApiConfigurationName).filter { it in configurations.names }
 
     private fun resolveSharedSourceSets(config: ModuleConfig): Set<String> =
         config.getListOrNull("sourcesets")?.toSet()
