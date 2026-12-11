@@ -10,7 +10,10 @@ class ModData(val config: ModuleConfig) {
     val mc: String get() = config.version
     val java: Int get() = config["java_version"].toInt()
 
+    val module: String get() = config.module
+
     val id: String get() = config["mod.id"]
+    val archiveName: String get() = config.getOrNull("mod.archive_name") ?: id
     val name: String get() = config["mod.name"]
     val version: String get() = config["mod.version"]
     val description: String get() = config["mod.description"]

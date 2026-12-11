@@ -5,6 +5,7 @@ import config.ModuleConfig
 import ext.exclusive
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.api.plugins.BasePluginExtension
 import org.gradle.api.plugins.JavaLibraryPlugin
 import org.gradle.api.plugins.JavaPluginExtension
 import org.gradle.jvm.toolchain.JavaLanguageVersion
@@ -27,6 +28,8 @@ abstract class ModModulePlugin : Plugin<Project> {
 
         project.configureRepositories()
         project.configureJava(modData)
+        project.configureArchives(modData)
+        project.configureVersion(modData)
 
         project.produceSharedSources(config)
         project.consumeParentSources(config)
@@ -34,6 +37,15 @@ abstract class ModModulePlugin : Plugin<Project> {
 
     private fun Project.configureJava(modData: ModData) = extensions.configure<JavaPluginExtension> {
         toolchain.languageVersion.set(JavaLanguageVersion.of(modData.java))
+    }
+
+    private fun Project.configureArchives(modData: ModData) =
+        extensions.configure<BasePluginExtension> {
+            archivesName.set("${modData.archiveName}-${modData.module}")
+        }
+
+    private fun Project.configureVersion(modData: ModData) {
+        version = "${modData.version}+mc${modData.mc}"
     }
 
     private fun Project.configureRepositories() = repositories {

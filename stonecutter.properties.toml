@@ -5,6 +5,7 @@ versions = ["1.21.1", "26.1.2", "26.2", "26.3"]
 [mod]
 name = "Multiloader Example Mod"
 id = "examplemod"
+archive_name = "examplemod"
 description = "This is an example description!"
 group = "com.example.examplemod"
 authors = ["Me!"]
