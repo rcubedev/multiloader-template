@@ -1,5 +1,5 @@
 [versions]
-stonecutter = "0.10-alpha.12"
+stonecutter = "0.10.1"
 mod-publish = "2.1.1"
 fabric-loom = "1.18-SNAPSHOT"
 neoforged-modDevGradle = "2.0.148"
