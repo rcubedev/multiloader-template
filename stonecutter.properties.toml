@@ -31,12 +31,12 @@ deps.minecraft.supported_range = "~1.21"
 ["26.1.2"]
 enabled_modules = ["common", "fabric", "neoforge"]
 java_version = 25
-deps.minecraft.supported_range = "~26"
+deps.minecraft.supported_range = "~26.1"
 
 ["26.2"]
 enabled_modules = ["common", "fabric", "neoforge"]
 java_version = 25
-deps.minecraft.supported_range = "~26.2 <26.3"
+deps.minecraft.supported_range = "~26.2"
 
 ["26.3"]
 enabled_modules = ["common", "fabric", "neoforge"]
