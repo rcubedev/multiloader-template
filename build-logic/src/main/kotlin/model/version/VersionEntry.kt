@@ -9,7 +9,7 @@ data class VersionEntry(val name: String, val version: String, val range: Versio
     val requiredRange: VersionRange
         get() = range ?: throw GradleException("'$name' has no range")
 
-    fun withRange(template: VersionTemplate): VersionEntry = copy(range = template.toRange(version))
+    fun withRange(template: VersionTemplate, mc: String): VersionEntry = copy(range = template.toRange(version, mc))
 
     fun named(id: String): VersionEntry = copy(name = id)
 }

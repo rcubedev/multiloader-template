@@ -32,7 +32,7 @@ class VersionData(private val modData: ModData) {
     private fun getVersion(name: String): String? = injected[name]?.first ?: dep(name, "version")
 
     private fun getRange(name: String, version: String): VersionRange? =
-        config.getOrNull("deps.$name.supported_range")?.let { VersionTemplate(it).toRange(version) }
+        config.getOrNull("deps.$name.supported_range")?.let { VersionTemplate(it).toRange(version, modData.mc) }
 
     private fun getSide(name: String): Side {
         val value = dep(name, "side") ?: return injected[name]?.second ?: Side.BOTH
