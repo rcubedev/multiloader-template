@@ -28,6 +28,7 @@ object ModPublisher {
         val publish = spec.publishSpec
         val handler = spec.dependencyHandler
         val objects = spec.objects
+        val staging = publish.modrinthStaging.get()
 
         project.extensions.configure<ModPublishExtension> {
             file.set(registered.jar.flatMap { it.archiveFile })
@@ -39,13 +40,12 @@ object ModPublisher {
             displayName.set("${modData.name} ${modData.version} for ${platform.friendlyName} ${modData.mc}")
 
             modrinth {
-                apiEndpoint.convention(publish.modrinthStaging.filter { it }.map { MODRINTH_STAGING_API })
+                if (staging) apiEndpoint.set(MODRINTH_STAGING_API)
                 accessToken.set(publish.modrinthToken)
                 projectId.set(publish.modrinthProjectId)
                 minecraftVersions.add(modData.mc)
                 environment.set(modData.environment.toModrinth())
-                dependencies.addAll(publish.modrinthStaging.map { staging ->
-                    if (staging) return@map emptyList()
+                if (!staging) dependencies.addAll(spec.providers.provider {
                     handler.relations().mapNotNull { (dependency, type) ->
                         val slug = dependency.modrinth.orNull ?: return@mapNotNull null
                         objects.newInstance<ModrinthDependency>().apply {
@@ -56,7 +56,7 @@ object ModPublisher {
                 })
             }
 
-            curseforge {
+            if (!staging) curseforge {
                 accessToken.set(publish.curseforgeToken)
                 projectId.set(publish.curseforgeProjectId)
                 minecraftVersions.add(modData.mc)
@@ -71,10 +71,6 @@ object ModPublisher {
                         }
                     }.distinctBy { it.slug.get() }
                 })
-            }
-
-            project.tasks.named("publishCurseforge") {
-                onlyIf("Curseforge has no staging server") { !publish.modrinthStaging.get() }
             }
         }
     }

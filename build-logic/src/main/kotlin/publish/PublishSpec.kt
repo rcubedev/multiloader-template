@@ -22,7 +22,7 @@ abstract class PublishSpec @Inject constructor(modData: ModData, env: DotEnv) {
     @get:Inject
     protected abstract val layout: ProjectLayout
 
-    abstract val modrinthStaging: Property<Boolean>
+    internal abstract val modrinthStaging: Property<Boolean> // read at config time by ModPublisher
     abstract val modrinthProjectId: Property<String>
     abstract val modrinthToken: Property<String>
     abstract val curseforgeProjectId: Property<String>
