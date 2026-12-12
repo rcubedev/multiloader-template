@@ -59,6 +59,7 @@ fabricloader.supported_range = ">=${VERSION}"
 [fabric.deps.fabric-api]
 supported_range = ">=${VERSION}"
 slug = "fabric-api"
+modrinth_version = "${VERSION}+${MC_VERSION}"
 
 [fabric."1.21.1".deps]
 fabricloader.version = "0.17.3"

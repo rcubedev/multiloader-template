@@ -13,6 +13,8 @@ import javax.inject.Inject
 abstract class Dependency @Inject constructor() : Named {
     abstract val reason: Property<String>
     abstract val embedded: Property<Boolean>
+    abstract val version: Property<String>
+    abstract val modrinthVersion: Property<String>
     abstract val modrinth: Property<String>
     abstract val curseforge: Property<String>
 
@@ -21,6 +23,8 @@ abstract class Dependency @Inject constructor() : Named {
     init {
         reason.convention("").finalizeValueOnRead()
         embedded.convention(false).finalizeValueOnRead()
+        version.finalizeValueOnRead()
+        modrinthVersion.convention(version).finalizeValueOnRead()
         modrinth.finalizeValueOnRead()
         curseforge.finalizeValueOnRead()
         range.convention(VersionRange.ANY).finalizeValueOnRead()

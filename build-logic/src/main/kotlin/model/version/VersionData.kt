@@ -26,13 +26,16 @@ class VersionData(private val modData: ModData) {
         val version = getVersion(name) ?: return null
         val range = getRange(name, version) ?: return null
         return VersionEntry(name, version, range, getSide(name), getSlug(name, "modrinth"),
-            getSlug(name, "curseforge"))
+            getSlug(name, "curseforge"), getModrinthVersion(name, version))
     }
 
     private fun getVersion(name: String): String? = injected[name]?.first ?: dep(name, "version")
 
     private fun getRange(name: String, version: String): VersionRange? =
         config.getOrNull("deps.$name.supported_range")?.let { VersionTemplate(it).toRange(version, modData.mc) }
+
+    private fun getModrinthVersion(name: String, version: String): String? =
+        dep(name, "modrinth_version")?.let { VersionTemplate(it).resolve(version, modData.mc) }
 
     private fun getSide(name: String): Side {
         val value = dep(name, "side") ?: return injected[name]?.second ?: Side.BOTH

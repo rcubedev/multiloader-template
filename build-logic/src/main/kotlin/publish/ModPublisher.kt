@@ -51,6 +51,7 @@ object ModPublisher {
                         objects.newInstance<ModrinthDependency>().apply {
                             this.type.set(type)
                             this.slug.set(slug)
+                            this.version.set(dependency.modrinthVersion)
                         }
                     }.distinctBy { it.slug.get() }
                 })

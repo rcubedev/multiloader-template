@@ -41,6 +41,8 @@ abstract class DependencyHandler<D : Dependency> internal constructor(private va
 
     private fun fromEntry(dependency: D, versionEntry: VersionEntry) {
         dependency.range(versionEntry)
+        dependency.version.set(versionEntry.version)
+        dependency.modrinthVersion.set(versionEntry.modrinthVersion)
         dependency.modrinth.set(versionEntry.modrinth)
         dependency.curseforge.set(versionEntry.curseforge)
         configureFromEntry(dependency, versionEntry)
