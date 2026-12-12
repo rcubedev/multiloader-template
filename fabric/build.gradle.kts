@@ -70,3 +70,11 @@ dependencies {
     modImplementation("net.fabricmc:fabric-loader:${modData.versions["fabricloader"].version}")
     modImplementation("net.fabricmc.fabric-api:fabric-api:${modData.versions["fabric-api"].version}+${modData.mc}")
 }
+
+platform {
+    dependencies {
+        required(modData.versions.minecraft)
+        required(modData.versions["fabricloader"])
+        required(modData.versions["fabric-api"])
+    }
+}

@@ -61,3 +61,10 @@ fletchingTable {
 
 dependencies {
 }
+
+platform {
+    dependencies {
+        required(modData.versions.minecraft)
+        required(modData.versions["neoforge"])
+    }
+}
