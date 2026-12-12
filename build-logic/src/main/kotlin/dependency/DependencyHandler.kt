@@ -39,15 +39,15 @@ abstract class DependencyHandler<D : Dependency> internal constructor(private va
     @JvmOverloads
     fun incompatible(versionEntry: VersionEntry, configure: Action<in D> = Action {}) = incompatible(versionEntry.name, withEntry(versionEntry, configure))
 
-    private fun fromEntry(dependency: D, versionEntry: VersionEntry) = with (dependency) {
-        range(versionEntry)
-        modrinth.set(versionEntry.modrinth)
-        curseforge.set(versionEntry.curseforge)
+    private fun fromEntry(dependency: D, versionEntry: VersionEntry) {
+        dependency.range(versionEntry)
+        dependency.modrinth.set(versionEntry.modrinth)
+        dependency.curseforge.set(versionEntry.curseforge)
         configureFromEntry(dependency, versionEntry)
     }
 
     private fun withEntry(versionEntry: VersionEntry, configure: Action<in D>) = Action<D> {
-        fromEntry(this, versionEntry)
+        this@DependencyHandler.fromEntry(this, versionEntry)
         configure.execute(this)
     }
 }
