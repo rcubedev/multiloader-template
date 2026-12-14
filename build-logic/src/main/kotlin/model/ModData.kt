@@ -12,7 +12,9 @@ class ModData(val config: ModuleConfig) {
 
     val module: String get() = config.module
 
-    val id: String get() = config["mod.id"]
+    val id: String get() = config["mod.id"].also {
+        if (!MOD_ID.matches(it)) throw GradleException("Invalid mod.id '$it': use 2-64 lowercase letters, digits or underscores, starting with a letter.")
+    }
     val archiveName: String get() = config.getOrNull("mod.archive_name") ?: id
     val name: String get() = config["mod.name"]
     val version: String get() = config["mod.version"]
@@ -36,4 +38,8 @@ class ModData(val config: ModuleConfig) {
     val issues: String get() = config.getOrNull("mod.issues") ?: "${github.removeSuffix("/")}/issues"
 
     val versions: VersionData get() = VersionData(this)
+
+    companion object {
+        private val MOD_ID = Regex("^[a-z][a-z0-9_]{1,63}$")
+    }
 }
