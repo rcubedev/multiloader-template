@@ -47,7 +47,7 @@ object ModPublisher {
                 environment.set(modData.environment.toModrinth())
                 if (!staging) dependencies.addAll(spec.providers.provider {
                     handler.relations().mapNotNull { (dependency, type) ->
-                        val slug = dependency.modrinth.orNull ?: return@mapNotNull null
+                        val slug = dependency.modrinth.orNull?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
                         objects.newInstance<ModrinthDependency>().apply {
                             this.type.set(type)
                             this.slug.set(slug)
@@ -65,7 +65,7 @@ object ModPublisher {
                 server.set(modData.environment != Side.CLIENT)
                 dependencies.addAll(spec.providers.provider {
                     handler.relations().mapNotNull { (dependency, type) ->
-                        val slug = dependency.curseforge.orNull ?: return@mapNotNull null
+                        val slug = dependency.curseforge.orNull?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
                         objects.newInstance<CurseforgeDependency>().apply {
                             this.type.set(type)
                             this.slug.set(slug)
