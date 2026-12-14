@@ -10,3 +10,6 @@ fun RepositoryHandler.exclusive(url: String, repoName: String? = null, filter: A
     extExclusive(url, repoName, filter)
 
 val SourceSetContainer.client: NamedDomainObjectProvider<SourceSet> get() = named("client")
+
+// so build scripts don't need to import
+typealias Ordering = neoforge.dependency.Ordering

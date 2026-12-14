@@ -10,6 +10,7 @@ import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 import model.Side
+import neoforge.dependency.Ordering
 import version.MavenVersionRange
 import version.VersionRangeParser
 
@@ -85,7 +86,9 @@ data class NeoForgeManifest(
         @Serializable(with = MavenVersionRangeSerializer::class)
         val versionRange: MavenVersionRange,
         @EncodeDefault(EncodeDefault.Mode.NEVER)
-        val side: Side = Side.BOTH
+        val side: Side = Side.BOTH,
+        @EncodeDefault(EncodeDefault.Mode.NEVER)
+        val ordering: Ordering = Ordering.NONE
     )
 
     @Serializable

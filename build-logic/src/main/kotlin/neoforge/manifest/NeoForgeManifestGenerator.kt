@@ -71,7 +71,8 @@ object NeoForgeManifestGenerator : ManifestGenerator<NeoForgePlatformSpec> {
             type = type.toNeoForge(),
             reason = it.reason.get(),
             versionRange = it.range.get().toMaven(),
-            side = it.side.get()
+            side = it.side.get(),
+            ordering = it.ordering.get()
         )
     }
 
